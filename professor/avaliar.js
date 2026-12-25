@@ -418,5 +418,5 @@ function anotar(txt) {
   } return o; }).join(' ');
 }
 
-G.Avaliar = { anotar, escrita, avaliar, moras, hira, carregarLeituras, carregarFonemas, palavrasEn, pron, sons, temLeituras: () => !!LEIT, temFonemas: () => !!FON, VOGEN };
+G.Avaliar = { anotar, escrita, avaliar, moras, hira, carregarLeituras, carregarFonemas, palavrasEn, pron, sons, temLeituras: () => !!LEIT, temFonemas: () => !!FON, conhece: w => !!(FON && FON.has(w)), VOGEN };
 })(typeof window === 'undefined' ? globalThis : window);

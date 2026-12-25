@@ -40,12 +40,13 @@ function revisar(c, g, dia = hojeN(), alvo = .9) {
 
 /* ── itens ── */
 const M = l => S[l || S.lang];
-function registrar(id, g, l) { const m = M(l); m.itens[id] = revisar(m.itens[id], g); salvar(); return m.itens[id]; }
+function registrar(id, g, l) { const m = M(l); if (id.startsWith('w:')) { const v = m.voc || (m.voc = {}), w = id.slice(2); if (!v[w] || v[w][2] !== hojeN()) v[w] = revisar(v[w], g).map(x => Math.round(x * 1000) / 1000); salvar(); return v[w]; } m.itens[id] = revisar(m.itens[id], g); salvar(); return m.itens[id]; }
 function vencidos(l) { const m = M(l), h = hojeN(); return Object.keys(m.itens).filter(i => m.itens[i][3] <= h).sort((a, b) => m.itens[a][3] - m.itens[b][3] || m.itens[a][0] - m.itens[b][0]); }
 
 /* ── dias, sequência e meta ── */
 function dia(k = chaveDia()) { return S.dias[k] || (S.dias[k] = {}); }
-function marcar(o, l = S.lang) { const d = dia(), x = d[l] || (d[l] = { s: 0, falas: 0, soma: 0, n: 0 }); if (o.seg) x.s += o.seg; if (o.fala) { x.falas++; M(l).total++; } if (o.nota != null) { x.soma += o.nota; x.n++; } if (o.ini) d.ini = 1; if (o.feito) { x.feito = 1; d.feito = 1; } salvar(); return d; }
+const ganchos = [];      // quem quer saber do estudo (o personagem ganha experiência com isso)
+function marcar(o, l = S.lang) { const d = dia(), x = d[l] || (d[l] = { s: 0, falas: 0, soma: 0, n: 0 }); if (o.seg) x.s += o.seg; if (o.fala) { x.falas++; M(l).total++; } if (o.nota != null) { x.soma += o.nota; x.n++; } if (o.ini) d.ini = 1; const antes = !!x.feito; if (o.feito) { x.feito = 1; d.feito = 1; } ganchos.forEach(f => f(o, l, antes)); salvar(); return d; }
 const feito = k => !!(S.dias[k] && S.dias[k].feito);
 const maisDias = (k, n) => { const [a, m, d] = k.split('-').map(Number), x = new Date(a, m - 1, d + n); return chaveDia(x); };
 function sequencia() { let k = chaveDia(), n = 0; if (!feito(k)) k = maisDias(k, -1); while (feito(k)) { n++; k = maisDias(k, -1); } if (n > S.melhor) { S.melhor = n; } return n; }
@@ -58,5 +59,5 @@ function sonsFracos(l) { const m = M(l).sons; return Object.keys(m).map(id => ({
 function errou(o, l) { const e = M(l).erros; const i = e.findIndex(x => x.id === o.id); if (i >= 0) e.splice(i, 1); e.unshift({ ...o, d: chaveDia() }); if (e.length > 60) e.length = 60; }
 function acertou(id, l) { const e = M(l).erros, i = e.findIndex(x => x.id === id); if (i >= 0) e.splice(i, 1); }
 
-G.Memoria = { abrir, salvar, trocar, get S() { return S; }, M, revisar, registrar, vencidos, dia, marcar, feito, sequencia, parado, maisDias, chaveDia, hojeN, diaN, som, sonsFracos, errou, acertou, aoSalvar: f => ouvintes.push(f) };
+G.Memoria = { abrir, salvar, trocar, get S() { return S; }, M, revisar, registrar, vencidos, dia, marcar, feito, sequencia, parado, maisDias, chaveDia, hojeN, diaN, som, sonsFracos, errou, acertou, aoSalvar: f => ouvintes.push(f), aoMarcar: f => ganchos.push(f) };
 })(typeof window === 'undefined' ? globalThis : window);

@@ -220,7 +220,7 @@ function lembrete(h) {
 }
 
 /* ═══ navegação ═══ */
-const ABAS = { hoje, praticar, progresso }; let aba = 'hoje';
+const ABAS = { hoje, praticar, jogos: c => Jogos.tela(c), progresso }; let aba = 'hoje';
 function ir(a) {
   aba = a; Voz.cancelar(); if (G.CartaoFala) CartaoFala.fechar(); const ant = a === 'cartoes'; $$('#pf-nav button').forEach(b => b.classList.toggle('on', b.dataset.aba === a)); $('#pf-tela').style.display = ant ? 'none' : 'block'; document.body.classList.toggle('aba-cartoes', ant);
   if (ant) { showScreen('screen-library'); renderLibrary(); } else { ['screen-study', 'screen-games', 'screen-game'].forEach(i => document.getElementById(i).classList.remove('visible')); document.getElementById('screen-library').style.display = 'none'; ABAS[a]($('#pf-tela')); window.scrollTo(0, 0); }

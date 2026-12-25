@@ -184,5 +184,5 @@ addEventListener('click', destravar);
 // Sair do app no meio de uma fala deixa o sintetizador preso: calo ao sair e solto ao voltar
 document.addEventListener('visibilitychange', () => { if (!synth) return; if (document.hidden) calar(); else if (synth.paused) synth.resume(); });
 
-G.Voz = { iOS, temMic: !!Rec, temVoz: !!synth, falar, calar, ouvir, pararDeOuvir, cancelar, gravar, tocar, bip, vozesDe, voz, espera, registro, ganchos, zerarSurdez: () => { surdas = 0; }, zerarMudez: () => { mudas = 0; } };
+G.Voz = { audio, iOS, temMic: !!Rec, temVoz: !!synth, falar, calar, ouvir, pararDeOuvir, cancelar, gravar, tocar, bip, vozesDe, voz, espera, registro, ganchos, zerarSurdez: () => { surdas = 0; }, zerarMudez: () => { mudas = 0; } };
 })(window);

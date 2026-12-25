@@ -45,6 +45,7 @@ const IND = {};
 function frase(id, l = lang()) {
   if (!IND[l]) { IND[l] = new Map(); const C = curso(l); C.licoes.forEach(L => L.f.forEach(f => IND[l].set(f.id, { ...f, licao: L.n }))); C.textos.forEach(t => t.f.forEach((f, i) => IND[l].set(t.id + '.' + i, { ...f, id: t.id + '.' + i }))); C.dialogos.forEach(t => t.f.forEach((f, i) => IND[l].set(t.id + '.' + i, { ...f, id: t.id + '.' + i }))); }
   if (id && id.startsWith('x:')) { const x = (Memoria.M(l).extras || {})[id]; return x ? { id, ...x } : null; }      // frase que o professor corrigiu na conversa
+  if (id && id.startsWith('w:')) return G.Palavras ? Palavras.comoFrase(id, l) : null;      // palavra dos jogos
   return IND[l].get(id) || (id && id.startsWith('c:') ? cartaoFrase(id, l) : null);
 }
 // Cartão dos baralhos do app vira frase: c:<pasta>:<frente>
