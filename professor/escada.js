@@ -67,5 +67,21 @@ function relampago() {
     function acabou() { clearInterval(rel); const novo = n > (m.recorde || 0); if (novo) m.recorde = n; Memoria.salvar(); Voz.bip('fim'); c.innerHTML = `<div class="pf-fim"><div class="pf-selo">⚡</div><h2>${n} ${n === 1 ? 'frase' : 'frases'} em 60 segundos</h2><p class="pf-sub">${novo ? 'Novo recorde!' : `Recorde: ${m.recorde || 0}.`}</p></div>`; botoes(d, [['Fechar', fechar], ['De novo', () => { n = k = usado = 0; valendo(); }]]); }
   } }] });
 }
-G.Oficina = { escada, relampago, conhecidas };
+
+/* ── nivelamento: frases cada vez mais difíceis, ditas de memória; para quando duas seguidas do mesmo nível não saem ── */
+function nivelar() {
+  const l = lang(), m = Memoria.M(l), C = curso(l), NV = [1, 3, 5, 8, 11, 14, 17, 20, 23].filter(n => n <= C.licoes.length); let v = 0, q = 0, ok = 0, fs = [];
+  treinar({ titulo: 'Nivelamento', solto: 1, l, passos: [{ t: 'livre', abrir(c, d) {
+    c.innerHTML = `${rotulo('Nivelamento')}<h2 class="pf-h">Vamos achar a sua lição</h2><p class="pf-sub">Mostro uma frase em português e você diz em ${Prof.IDIOMA[l].nome}, de memória. Começa fácil e vai subindo. Leva uns dois minutos.</p>`; botoes(d, [['Começar', nivel]]);
+    function nivel() { fs = mistura(C.licoes[NV[v] - 1].f).slice(0, 2); q = ok = 0; frasezinha(); }
+    function frasezinha() {
+      if (!Prof.T || !c.isConnected) return; const f = fs[q]; c.innerHTML = `${rotulo(`Nível ${v + 1} de ${NV.length}`)}<p class="pf-sub">Diga em ${Prof.IDIOMA[l].nome}:</p><div class="pf-pt grande">${esc(f.p)}</div><div class="pf-saida"></div>`; d.innerHTML = '';
+      const k = doca(d, { l, alvos: [f.j, ...(f.a || [])], silencio: 1600, teto: 12000, pronto(r) { k.fechar(); fecha(r.nota >= 75, r); } }); usarMicro(k); const b = el('<button class="pf-link">Não sei</button>'); b.onclick = () => { k.fechar(); fecha(false); }; d.append(b);
+      function fecha(certo, r) { if (certo) { ok++; Memoria.registrar(f.id, 3, l); } Prof.T.falas++; Voz.bip(certo ? 'certo' : 'quase'); $('.pf-saida', c).innerHTML = `<div class="pf-papel menor">${fraseHTML(f, l)}</div>`; $('.pf-saida .pf-frase', c).dataset.j = f.j; if (r) pintar($('.pf-saida', c), r, l); vista(c);
+        botoes(d, [['🔊 Ouvir', () => Voz.falar(falavel(f.j, l), l)], ['Continuar', () => { if (++q < fs.length && !(ok && q)) return frasezinha(); if (!ok || v + 1 >= NV.length) return resultado(); v++; nivel(); }]]); }
+    }
+    function resultado() { const n = ok ? C.licoes.length : NV[v]; m.licao = n; m.parte = 0; m.hoje = null; Memoria.salvar(); Voz.bip('fim'); const L = C.licoes[n - 1]; c.innerHTML = `<div class="pf-fim"><div class="pf-selo">🎯</div><h2>Você começa na lição ${n}</h2><p class="pf-sub">${esc(L.t)}. ${n > 1 ? 'As anteriores ficam abertas em Praticar, se quiser rever.' : 'Do começo, com base firme.'}</p></div>`; botoes(d, [['Ver o treino de hoje', () => { fechar(); Prof.ir('hoje'); }]]); }
+  } }] });
+}
+G.Oficina = { escada, relampago, nivelar, conhecidas };
 })(window);

@@ -19,7 +19,7 @@ O app abre na aba **Hoje**, com o treino do dia montado pelo professor. Você fa
   - *Meus baralhos*, *Ouvido*, *Meus erros* e *Conversar com o professor*.
   - Em *Conversar com o professor* dá para colar um texto seu e ler com correção; os kanji ganham leitura sozinhos.
 - **Cartões**: os baralhos de sempre, agora também com **🎤 Falar**.
-- **Progresso**: nota de pronúncia, sons fracos, meta diária, lembrete no calendário e vozes.
+- **Progresso**: nota de pronúncia, sons fracos, meta diária, teste de nível, lembrete no calendário, vozes e tempo de espera do microfone.
 
 O botão no topo troca entre **日本語** e **English**. Cada língua guarda seu progresso.
 

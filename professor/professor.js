@@ -134,7 +134,8 @@ function doca(onde, o) {
   async function escutar() {
     ouvindo = true; estado('abrindo', Voz.iOS ? 'Espere o sinal…' : 'Abrindo…'); $('.pf-parcial', onde).textContent = '';
     dicionario(o.l);
-    const r = await Voz.ouvir({ lang: o.l, silencio: o.silencio, teto: o.teto, longo: o.longo, abriu: () => { if (!vivo || !ouvindo) return; estado('ouvindo', o.longo ? 'Leia agora' : 'Fale agora'); t0 = t1 = Date.now(); if (o.comecou) o.comecou(); }, parcial: t => { t1 = Date.now(); if (vivo) $('.pf-parcial', onde).textContent = t; } });
+    const tam = o.alvos && o.alvos[0] ? (typeof o.alvos[0] === 'string' ? tokens(o.alvos[0], o.l) : o.alvos[0]).length : 4, calma = +cfg('pausa') || 1;      // frase longa ganha mais tempo de pausa no meio
+    const r = await Voz.ouvir({ lang: o.l, silencio: Math.round(((o.silencio || 1300) + Math.min(700, Math.max(0, tam - 2) * 130)) * calma), teto: Math.round((o.teto || 9000) * Math.max(1, calma)), longo: o.longo, abriu: () => { if (!vivo || !ouvindo) return; estado('ouvindo', o.longo ? 'Leia agora' : 'Fale agora'); t0 = t1 = Date.now(); if (o.comecou) o.comecou(); }, parcial: t => { t1 = Date.now(); if (vivo) $('.pf-parcial', onde).textContent = t; } });
     ouvindo = false; if (!vivo || !onde.isConnected) return; estado('', 'Toque e fale');
     if (r.ok) { await Promise.race([dicionario(o.l), Voz.espera(2500)]); if (vivo) concluir(r.alts); return; }
     if (r.motivo === 'silencio' || r.motivo === 'erro') { estado('', 'Não ouvi. Fale logo depois do sinal'); return; }
