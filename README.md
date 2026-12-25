@@ -23,6 +23,10 @@ O app abre na aba **Hoje**, com o treino do dia montado pelo professor. Você fa
 
 O botão no topo troca entre **日本語** e **English**. Cada língua guarda seu progresso.
 
+### Se não sair som
+
+No iPhone, o modo silencioso corta a voz de qualquer página do Safari: desligue na lateral ou na Central de Controle. Se continuar mudo, toque em **🔊 Testar o som**, em Progresso. O teste fala de três jeitos, um deles feito para funcionar no silencioso, e guarda o que você ouviu.
+
 ### Para o microfone funcionar
 
 - **iPhone**: abra no **Safari** e permita o microfone. O Ditado precisa estar ligado (Ajustes, Geral, Teclado).

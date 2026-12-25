@@ -86,14 +86,14 @@ function hoje(c) {
   if (!cfg('pronto')) return boasVindas(c);
   const l = lang(), C = curso(l); if (!C.licoes.length) { c.innerHTML = `<div class="pf-cartao">O curso de ${IDIOMA[l].nome} ainda não chegou.</div>`; return; }
   const x = situacao(), H = treinoDoDia(), m = M(l), blocos = [...new Set(H.passos.map(p => p.b))].filter(b => BLOCOS[b]), L = C.licoes[m.licao - 1], venc = Memoria.vencidos(l).length, d = (S().dias[Memoria.chaveDia()] || {})[l] || { s: 0 };
-  c.innerHTML = `<section class="pf-mestre ${x.humor}"><div class="pf-boneco">${daruma(x.olhos, x.humor, 104)}</div><div class="pf-fala"><p>${esc(falaTreinador(x))}</p></div></section>
+  c.innerHTML = `<section class="pf-mestre ${x.humor}"><div class="pf-boneco">${daruma(x.olhos, x.humor, 104)}</div><div class="pf-fala"><p>${esc(falaTreinador(x))}</p></div></section>${Voz.temVoz && !cfg('som') ? '<button class="pf-aviso-som" id="pf-som0"><i>🔊</i><span><b>Teste o som deste aparelho</b>Dez segundos, para garantir que você me ouve.</span></button>' : ''}
     <div class="pf-semana">${semana()}</div>
     <section class="pf-cartao pf-hoje"><header><h2>${x.feitoL ? 'Treino de hoje cumprido' : 'Treino de hoje'}</h2><span>${x.seq ? `🔥 ${x.seq} ${x.seq === 1 ? 'dia' : 'dias'}` : ''}</span></header>
       <ol class="pf-plano">${blocos.map(b => { const ps = H.passos.map((p, i) => [p, i]).filter(([p]) => p.b === b), ult = ps[ps.length - 1][1], ok = x.feitoL || H.i > ult; let sub = BLOCOS[b][2]; if (b === 'nova') sub = `lição ${H.avanco.licao}: ${C.licoes[H.avanco.licao - 1].t.toLowerCase()}`; if (b === 'texto') { const t = C.textos.find(t => t.id === ps[0][0].id); sub = t.t; } if (b === 'dialogo') sub = C.dialogos.find(t => t.id === ps[0][0].id).t; if (b === 'rev') sub = `${ps.length} ${ps.length === 1 ? 'frase' : 'frases'} de memória`; return `<li class="${ok ? 'ok' : ''}"><i>${ok ? '✓' : BLOCOS[b][0]}</i><div><b>${BLOCOS[b][1]}</b><small>${esc(sub)}</small></div></li>`; }).join('')}</ol>
       <button class="pf-bt forte grande" id="pf-comecar">${x.feitoL ? 'Treinar mais um pouco' : x.meio ? 'Continuar o treino' : `Começar (${cfg('meta')} min)`}</button>${m.licao === 1 && !m.parte && !m.total ? '<button class="pf-link" id="pf-nivel">🎯 Já sei um pouco: descobrir meu nível</button>' : ''}</section>
     <div class="pf-resumo"><button data-ir="erros"><b>${m.erros.length}</b>para corrigir</button><button data-ir="rev"><b>${venc}</b>para revisar</button><button data-ir="prog"><b>${Object.values(m.itens).filter(i => i[0] >= 21).length}</b>já firmes</button></div>
     <section class="pf-cartao pf-dia">${fraseDoDia(l)}</section>`;
-  $('#pf-comecar', c).onclick = () => x.feitoL ? ir('praticar') : comecar(); const nv = $('#pf-nivel', c); if (nv) nv.onclick = () => Oficina.nivelar();
+  $('#pf-comecar', c).onclick = () => x.feitoL ? ir('praticar') : comecar(); const sm = $('#pf-som0', c); if (sm) sm.onclick = () => testeSom({ depois: aposSom }); const nv = $('#pf-nivel', c); if (nv) nv.onclick = () => Oficina.nivelar();
   $$('[data-ir]', c).forEach(b => b.onclick = () => b.dataset.ir === 'erros' ? treinarErros() : b.dataset.ir === 'rev' ? treinarRevisao() : ir('progresso'));
   const fr = $('.pf-dia .pf-frase', c); if (fr) fr.dataset.j = fr.dataset.jj;
 }
@@ -108,9 +108,38 @@ function boasVindas(c) {
     <h2>Como devo cobrar?</h2><div class="pf-esc">${[['leve', 'Leve', 'com carinho'], ['firme', 'Firme', 'sem rodeio'], ['sargento', 'Sargento', 'sem dó']].map(([v, t, s]) => `<button data-t="${v}" class="${tom === v ? 'on' : ''}"><b>${t}</b>${s}</button>`).join('')}</div>
     <button class="pf-bt forte grande" id="pf-ok">Combinado</button><p class="pf-sub">Dá para mudar tudo depois em Progresso.</p></section>`;
     $$('[data-m]', c).forEach(b => b.onclick = () => { meta = +b.dataset.m; des(); }); $$('[data-t]', c).forEach(b => b.onclick = () => { tom = b.dataset.t; des(); });
-    $('#pf-ok', c).onclick = () => { cfg('meta', meta); cfg('tom', tom); cfg('pronto', 1); Voz.bip('abre'); testeMic(() => atualizar()); }; };
+    $('#pf-ok', c).onclick = () => { cfg('meta', meta); cfg('tom', tom); cfg('pronto', 1); Voz.bip('abre'); testeSom({ depois: () => testeMic(() => atualizar()) }); }; };
   des();
 }
+/* Teste de som: fala de um jeito por vez, pergunta se saiu e guarda o que funcionou neste aparelho.
+   É uma janela, para abrir em qualquer tela, até no meio do treino. o: {falhou, depois()} */
+function testeSom(o = {}) {
+  if ($('#pf-teste-som')) return;
+  const l = lang(), [fala, sig] = l === 'ja' ? ['こんにちは', 'olá'] : ['Good morning', 'bom dia'], passos = [
+    ['normal', 'Vamos ver se você me ouve', `<p>Aumente o volume e toque em Tocar. Eu vou dizer <b lang="${l}">${fala}</b>, que é "${sig}".</p>`],
+    ...(Voz.iOS ? [['normal', 'Tire o iPhone do silencioso', '<p>No modo silencioso, o iPhone corta a minha voz. Desligue na lateral do aparelho ou na Central de Controle, aumente o volume e toque de novo.</p>'], ['midia', 'Vou por outro caminho', '<p>Agora eu peço ao iPhone que trate a minha voz como música.</p>']] : []),
+    ['semvoz', 'Mais uma tentativa', '<p>Agora com a voz padrão do aparelho.</p>']];
+  const d = el('<div class="pf-modal" id="pf-teste-som" role="dialog" aria-modal="true"><div class="pf-caixa"><h3></h3><div class="pf-txt"></div><div class="pf-bts"></div></div></div>'), h = $('h3', d), t = $('.pf-txt', d), b = $('.pf-bts', d); let n = o.falhou ? 1 : 0;
+  const por = bs => { b.innerHTML = ''; bs.forEach(([x, f, nome], i) => { const e = el(`<button class="pf-bt ${i === bs.length - 1 ? 'forte' : ''}" ${nome ? `aria-label="${nome}"` : ''}>${x}</button>`); e.onclick = f; b.append(e); }); if (d.isConnected) b.lastChild.focus({ preventScroll: true }); };
+  const sair = () => { Voz.calar(); d.remove(); if (o.depois) o.depois(); };
+  // fica junto do progresso (só na área da própria pessoa): serve para investigar se um dia a voz falhar
+  const guardar = ok => cfg('somTeste', { dia: Memoria.chaveDia(), ok, jeito: ok ? passos[n][0] : '', ios: (navigator.userAgent.match(/OS (\d+[_.]\d+)/) || [])[1] || '', fala: Voz.registro.slice(-6) });
+  const pinta = () => { h.textContent = passos[n][1]; t.innerHTML = passos[n][2]; por([['Depois', sair], ['🔊 Tocar', tocar]]); };
+  const tocar = () => { Voz.zerarMudez(); Voz.falar(fala, l, { jeito: passos[n][0] }); h.textContent = 'Você ouviu?'; por([['Não ouvi', nao], ['🔊', tocar, 'Tocar de novo'], ['Ouvi', sim]]); };
+  const sim = () => { cfg('som', passos[n][0]); guardar(1); if (passos[n][0] !== 'midia') { sair(); aviso('Som conferido'); return; } h.textContent = 'Deu certo'; t.innerHTML = '<p>Daqui em diante eu falo assim, mesmo no silencioso.</p><p>Se o microfone parar de te ouvir, tire o iPhone do silencioso e refaça este teste.</p>'; por([['Entendi', sair]]); };
+  const nao = () => { if (n + 1 < passos.length) { n++; pinta(); return; } guardar(0); const r = Voz.registro[Voz.registro.length - 1] || {}, s = x => (x / 1000).toFixed(1).replace('.', ',') + ' s';
+    h.textContent = 'Ainda sem som'; t.innerHTML = `<ol class="pf-passos">${Voz.iOS ? '<li><b>Modo silencioso:</b> desligue na lateral ou na Central de Controle.</li>' : ''}<li><b>Volume:</b> aumente enquanto a frase toca.</li><li><b>Fone ou caixa Bluetooth:</b> desconecte, o som pode estar indo para lá.</li>${Voz.iOS ? `<li><b>Voz em ${IDIOMA[l].nome}:</b> em Ajustes, procure "Conteúdo Falado", abra Vozes e baixe uma.</li><li><b>Safari:</b> feche por completo e abra de novo.</li>` : ''}</ol><small>Dados do teste: voz ${esc(r.voz || 'padrão')}, ${r.comecou == null ? 'o navegador não avisou que começou' : `começou em ${s(r.comecou)}`}${r.acabou == null ? '' : ` e terminou em ${s(r.acabou)}`}${r.erro ? `, erro ${esc(r.erro)}` : ''}.</small>`;
+    por([['Fechar', sair], ['Testar de novo', () => { n = 0; pinta(); }]]); };
+  document.body.append(d); pinta();
+}
+/* Na primeira vez que um toque me faz falar neste aparelho, confirmo se o som saiu */
+let vezSom = 0, confirmei = false, falhei = false; const aposSom = () => { if (!Prof.T) atualizar(); };
+Voz.ganchos.aoTocar = async p => {
+  if (confirmei || cfg('som')) return; const eu = ++vezSom, foi = await p; await Voz.espera(300);
+  if (!foi || eu !== vezSom || confirmei || cfg('som') || $('.pf-modal') || $('.pf-mic.ouvindo, .pf-mic.abrindo')) return; confirmei = true;
+  if (await Prof.perguntar('Você me ouviu?', '<p>Pergunto só uma vez neste aparelho.</p>', [['Não ouvi', 0], ['Ouvi', 1]])) { cfg('som', 'normal'); aposSom(); } else testeSom({ falhou: 1, depois: aposSom });
+};
+Voz.ganchos.aoFalhar = async () => { if (falhei || $('.pf-modal')) return; falhei = true; if (await Prof.perguntar('Estou sem voz', '<p>Tentei falar e o navegador não respondeu. O teste de som descobre o motivo.</p>', [['Agora não', 0], ['Testar o som', 1]])) testeSom({ depois: aposSom }); };
 /* Teste do microfone: descobre já na primeira vez se o aparelho escuta */
 function testeMic(depois) {
   const l = lang(), f = l === 'ja' ? { j: 'こんにちは', r: 'konnichiwa', p: 'Olá' } : { j: 'Good morning', p: 'Bom dia' };
@@ -175,13 +204,13 @@ function progresso(c) {
     ${fr.length ? `<section class="pf-cartao"><h2>Sons para treinar</h2>${fr.map(x => `<button class="pf-som" data-som="${x.id}"><span>${esc(Dicas[x.id].t)}</span><i><u style="width:${Math.round(100 - x.erro * 100)}%"></u></i><small>${Math.round(100 - x.erro * 100)}%</small></button>`).join('')}</section>` : ''}
     <section class="pf-cartao"><h2>Treinador</h2><label class="pf-op2">Meta por dia<select data-c="meta">${[8, 12, 20].map(v => `<option value="${v}" ${cfg('meta') === v ? 'selected' : ''}>${v} minutos</option>`).join('')}</select></label><label class="pf-op2">Jeito de cobrar<select data-c="tom">${[['leve', 'Leve'], ['firme', 'Firme'], ['sargento', 'Sargento']].map(([v, t]) => `<option value="${v}" ${cfg('tom') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label><label class="pf-op2">Lição atual<select data-c="licao">${C.licoes.map(L => `<option value="${L.n}" ${L.n === m.licao ? 'selected' : ''}>${L.n}. ${esc(L.t)}</option>`).join('')}</select></label><button class="pf-bt" id="pf-nivel" style="margin-bottom:14px">🎯 Descobrir meu nível</button>
       <label class="pf-op2">Lembrete diário<select id="pf-hora"><option value="">escolha a hora</option>${Array.from({ length: 18 }, (_, i) => i + 5).map(h => `<option value="${h}">${h}:00</option>`).join('')}</select></label><p class="pf-sub">O lembrete entra no calendário do celular e toca todo dia.</p></section>
-    <section class="pf-cartao"><h2>Voz e microfone</h2>${['ja', 'en', 'pt'].filter(x => x === l || x === 'pt').map(x => `<label class="pf-op2">Voz em ${{ ja: 'japonês', en: 'inglês', pt: 'português' }[x]}<select data-voz="${x}"><option value="">automática</option>${Voz.vozesDe(x).map(v => `<option ${cfg('voz-' + x) === v.name ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select></label>`).join('')}<label class="pf-op2">Microfone do<select data-c="entrada"><option value="mic" ${cfg('entrada') !== 'teclado' ? 'selected' : ''}>app</option><option value="teclado" ${cfg('entrada') === 'teclado' ? 'selected' : ''}>teclado</option></select></label><label class="pf-op2">Espera no fim da fala<select data-c="pausa">${[[.75, 'curta'], [1, 'normal'], [1.6, 'longa']].map(([v, t]) => `<option value="${v}" ${(+cfg('pausa') || 1) === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label><button class="pf-bt" id="pf-teste">🎤 Testar o microfone</button></section>
+    <section class="pf-cartao"><h2>Voz e microfone</h2>${['ja', 'en', 'pt'].filter(x => x === l || x === 'pt').map(x => `<label class="pf-op2">Voz em ${{ ja: 'japonês', en: 'inglês', pt: 'português' }[x]}<select data-voz="${x}"><option value="">automática</option>${Voz.vozesDe(x).map(v => `<option ${cfg('voz-' + x) === v.name ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select></label>`).join('')}<label class="pf-op2">Microfone do<select data-c="entrada"><option value="mic" ${cfg('entrada') !== 'teclado' ? 'selected' : ''}>app</option><option value="teclado" ${cfg('entrada') === 'teclado' ? 'selected' : ''}>teclado</option></select></label><label class="pf-op2">Espera no fim da fala<select data-c="pausa">${[[.75, 'curta'], [1, 'normal'], [1.6, 'longa']].map(([v, t]) => `<option value="${v}" ${(+cfg('pausa') || 1) === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label><div class="pf-bts"><button class="pf-bt" id="pf-som">🔊 Testar o som</button><button class="pf-bt" id="pf-teste">🎤 Testar a fala</button></div></section>
     ${G.ProfIA ? ProfIA.ajustes() : ''}
     <p class="pf-sub">O progresso fica neste aparelho. Para guardar uma cópia, use Salvar backup na aba Cartões.</p>`;
   $$('[data-som]', c).forEach(b => b.onclick = () => treinar({ titulo: Dicas[b.dataset.som].t, passos: passosSom(b.dataset.som, l, 4) }));
   $$('[data-c]', c).forEach(s => s.onchange = () => { const k = s.dataset.c, v = isNaN(+s.value) || s.value === '' ? s.value : +s.value; if (k === 'licao') { m.licao = v; m.parte = 0; } else cfg(k, v); if (!['entrada', 'pausa'].includes(k) && !(m.hoje && m.hoje.i > 0)) m.hoje = null; Memoria.salvar(); aviso('Combinado.'); });
   $$('[data-voz]', c).forEach(s => s.onchange = () => { cfg('voz-' + s.dataset.voz, s.value); Voz.falar({ ja: 'こんにちは。この声で話します。', en: 'Hello! I will speak with this voice.', pt: 'Olá! Vou falar com esta voz.' }[s.dataset.voz], s.dataset.voz); });
-  $('#pf-hora', c).onchange = e => { const h = e.target.value; if (!h) return; e.target.value = ''; lembrete(+h); }; $('#pf-teste', c).onclick = () => testeMic(); $('#pf-nivel', c).onclick = () => Oficina.nivelar(); if (G.ProfIA) ProfIA.ligarAjustes(c);
+  $('#pf-hora', c).onchange = e => { const h = e.target.value; if (!h) return; e.target.value = ''; lembrete(+h); }; $('#pf-teste', c).onclick = () => testeMic(); $('#pf-som', c).onclick = () => testeSom({ depois: aposSom }); $('#pf-nivel', c).onclick = () => Oficina.nivelar(); if (G.ProfIA) ProfIA.ligarAjustes(c);
 }
 // Arquivo de calendário com alarme diário: no iPhone abre direto em "Adicionar ao Calendário"
 function lembrete(h) {
@@ -208,6 +237,6 @@ function iniciar() {
   // virou o dia com o app aberto: treino novo
   let dia = Memoria.chaveDia(); document.addEventListener('visibilitychange', () => { if (document.hidden) { Voz.cancelar(); return; } if (Memoria.chaveDia() !== dia && !Prof.T) { dia = Memoria.chaveDia(); atualizar(); } });
 }
-Object.assign(Prof, { ir, atualizar, daruma, passosSom, treinarTexto, montar, comecar, testeMic, iniciar, treinoDoDia, situacao, lista });
+Object.assign(Prof, { ir, atualizar, daruma, passosSom, treinarTexto, montar, comecar, testeMic, testeSom, iniciar, treinoDoDia, situacao, lista });
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })(window);

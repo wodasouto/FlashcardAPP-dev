@@ -111,3 +111,8 @@ rt { font-size:.52em; font-weight:400; user-select:none; }
 .pf-pista { display:flex; flex-wrap:wrap; gap:8px 12px; font-size:1.1rem; font-family:'Noto Sans JP','Inter',sans-serif; margin:8px 0; } .pf-pista .errado, .pf-pista .quase { color:#f0c674; letter-spacing:2px; font-size:.85rem; align-self:center; } .pf-bt.on { border-color:var(--ouro); color:var(--ouro); }
 /* relâmpago */
 .pf-placar { display:grid; grid-template-columns:1fr 1fr; text-align:center; margin:4px 0 18px; } .pf-placar b { font-size:2.6rem; line-height:1.1; font-weight:600; font-variant-numeric:tabular-nums; } .pf-placar .t { color:var(--ouro); } .pf-placar small { color:#a9a3b6; font-size:.78rem; }
+
+/* teste de som */
+.pf-passos { margin:6px 0 0; padding-left:22px; display:grid; gap:12px; font-size:.92rem; line-height:1.55; color:#d8d3e2; } .pf-passos b { color:var(--paper); } .pf-txt small { display:block; margin-top:14px; font-size:.8rem; line-height:1.5; color:#a9a3b8; }
+#pf-teste-som .pf-bt { flex:1 1 auto; white-space:nowrap; } #pf-teste-som .pf-bt[aria-label] { flex:0 0 54px; }
+.pf-aviso-som { display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:rgba(240,198,116,.1); border:1px solid rgba(240,198,116,.35); color:var(--paper); border-radius:14px; padding:13px 15px; margin-bottom:14px; font-size:.9rem; line-height:1.45; } .pf-aviso-som b { display:block; } .pf-aviso-som i { font-style:normal; font-size:1.3rem; }

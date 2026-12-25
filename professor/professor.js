@@ -140,6 +140,7 @@ function doca(onde, o) {
     if (r.ok) { await Promise.race([dicionario(o.l), Voz.espera(2500)]); if (vivo) concluir(r.alts); return; }
     if (r.motivo === 'silencio' || r.motivo === 'erro') { estado('', 'Não ouvi. Fale logo depois do sinal'); return; }
     if (r.motivo === 'rede') { estado('', 'Sem internet: a voz precisa dela'); return; }
+    if (r.motivo === 'surdo' && cfg('som') === 'midia') { cfg('som', 'normal'); Voz.zerarSurdez(); await perguntar('O microfone travou', '<p>Falar com o iPhone no silencioso atrapalhou o microfone, então voltei ao jeito normal.</p><p>Tire o iPhone do silencioso, espere 1 minuto e tente de novo.</p>'); return; }
     if (AJUDA[r.motivo]) { const v = await perguntar(...AJUDA[r.motivo], [['Tentar de novo', 0], ['Falar pelo teclado', 1]]); if (v && vivo) { cfg('entrada', 'teclado'); desenhar(); } if (!v) Voz.zerarSurdez(); }
   }
   desenhar();
