@@ -1,0 +1,48 @@
+# en_armadilhas.csv — Parecem português, mas não são o que parecem
+# formato: frente;verso;tag
+actually;na verdade\n(atualmente é currently);falsos amigos
+currently;atualmente;falsos amigos
+pretend;fingir\n(pretender é intend);falsos amigos
+intend;pretender;falsos amigos
+push;empurrar;falsos amigos
+pull;puxar;falsos amigos
+parents;pais\n(parentes é relatives);falsos amigos
+relatives;parentes;falsos amigos
+library;biblioteca\n(livraria é bookstore);falsos amigos
+bookstore;livraria;falsos amigos
+college;faculdade\n(colégio é high school);falsos amigos
+high school;ensino médio;falsos amigos
+lunch;almoço\n(lanche é snack);falsos amigos
+snack;lanche;falsos amigos
+eventually;no fim das contas / um dia\n(eventualmente é occasionally);falsos amigos
+occasionally;de vez em quando;falsos amigos
+realize;perceber\n(realizar é carry out);falsos amigos
+fabric;tecido\n(fábrica é factory);falsos amigos
+factory;fábrica;falsos amigos
+novel;romance\n(novela é soap opera);falsos amigos
+costume;fantasia\n(costume é habit);falsos amigos
+habit;costume / hábito;falsos amigos
+exit;saída\n(êxito é success);falsos amigos
+success;êxito / sucesso;falsos amigos
+support;apoiar\n(suportar é can't stand, na negativa);falsos amigos
+sensible;sensato\n(sensível é sensitive);falsos amigos
+sensitive;sensível;falsos amigos
+data;dados\n(data é date);falsos amigos
+assist;ajudar\n(assistir é watch);falsos amigos
+attend;comparecer / participar\n(atender é answer ou serve);falsos amigos
+resume;retomar\n(resumir é summarize);falsos amigos
+notice;aviso / notar\n(notícia é news);falsos amigos
+prejudice;preconceito\n(prejuízo é loss);falsos amigos
+lamp;abajur\n(lâmpada é light bulb);falsos amigos
+make a decision;tomar uma decisão;combinações
+take a shower;tomar banho;combinações
+have breakfast;tomar café da manhã;combinações
+make a mistake;cometer um erro;combinações
+take a picture;tirar uma foto;combinações
+do the dishes;lavar a louça;combinações
+depend on;depender de;preposições
+listen to;ouvir (algo);preposições
+married to;casado com;preposições
+good at;bom em;preposições
+interested in;interessado em;preposições
+arrive at;chegar a (um lugar);preposições

@@ -1,0 +1,64 @@
+# en_verbos.csv — Verbos irregulares: presente, passado, particípio
+# formato: frente;verso;tag
+be, was, been;ser / estar;os dez primeiros
+have, had, had;ter;os dez primeiros
+do, did, done;fazer;os dez primeiros
+say, said, said;dizer;os dez primeiros
+go, went, gone;ir;os dez primeiros
+get, got, gotten;conseguir / pegar;os dez primeiros
+make, made, made;fazer / fabricar;os dez primeiros
+know, knew, known;saber / conhecer;os dez primeiros
+think, thought, thought;pensar;os dez primeiros
+take, took, taken;levar / pegar;os dez primeiros
+see, saw, seen;ver;muito usados
+come, came, come;vir;muito usados
+find, found, found;encontrar;muito usados
+give, gave, given;dar;muito usados
+tell, told, told;contar;muito usados
+feel, felt, felt;sentir;muito usados
+leave, left, left;sair / deixar;muito usados
+bring, brought, brought;trazer;muito usados
+begin, began, begun;começar;muito usados
+keep, kept, kept;manter / guardar;muito usados
+hold, held, held;segurar;muito usados
+write, wrote, written;escrever;muito usados
+stand, stood, stood;ficar de pé;muito usados
+hear, heard, heard;ouvir;muito usados
+mean, meant, meant;significar;muito usados
+meet, met, met;encontrar / conhecer;muito usados
+pay, paid, paid;pagar;muito usados
+sit, sat, sat;sentar;muito usados
+speak, spoke, spoken;falar;muito usados
+read, read, read;ler (o passado soa "réd");muito usados
+grow, grew, grown;crescer / cultivar;muito usados
+lose, lost, lost;perder;muito usados
+fall, fell, fallen;cair;muito usados
+send, sent, sent;enviar;muito usados
+build, built, built;construir;muito usados
+understand, understood, understood;entender;muito usados
+break, broke, broken;quebrar;muito usados
+spend, spent, spent;gastar;muito usados
+drive, drove, driven;dirigir;muito usados
+buy, bought, bought;comprar;muito usados
+choose, chose, chosen;escolher;muito usados
+eat, ate, eaten;comer;dia a dia
+drink, drank, drunk;beber;dia a dia
+sleep, slept, slept;dormir;dia a dia
+wake, woke, woken;acordar;dia a dia
+wear, wore, worn;vestir / usar;dia a dia
+sing, sang, sung;cantar;dia a dia
+swim, swam, swum;nadar;dia a dia
+run, ran, run;correr;dia a dia
+fly, flew, flown;voar;dia a dia
+forget, forgot, forgotten;esquecer;dia a dia
+teach, taught, taught;ensinar;dia a dia
+catch, caught, caught;pegar / apanhar;dia a dia
+sell, sold, sold;vender;dia a dia
+win, won, won;ganhar;dia a dia
+throw, threw, thrown;jogar / arremessar;dia a dia
+cut, cut, cut;cortar;não mudam
+put, put, put;pôr;não mudam
+cost, cost, cost;custar;não mudam
+hurt, hurt, hurt;machucar / doer;não mudam
+let, let, let;deixar;não mudam
+shut, shut, shut;fechar;não mudam

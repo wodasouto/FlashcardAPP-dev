@@ -42,6 +42,7 @@ async function falar(texto, lang, o = {}) {
     const u = new SpeechSynthesisUtterance(texto); G.__vozViva = u;      // referência viva: o Safari coleta o objeto e perde o evento
     const v = voz(lang); if (v) u.voice = v; u.lang = LANG[lang] || lang; u.rate = (o.vel || 1) * (iOS ? .92 : .95); u.volume = o.volume == null ? 1 : o.volume; u.pitch = 1;
     let fim = false; const acaba = r => { if (fim) return; fim = true; clearTimeout(t); ok(r && eu === falando); };
+    if (o.comeca) u.onstart = () => { if (eu === falando) o.comeca(); };
     u.onend = () => acaba(true); u.onerror = () => acaba(false);
     const t = setTimeout(() => acaba(true), 1800 + texto.length * (lang === 'ja' ? 330 : 130) / (o.vel || 1));
     if (o.palavra) u.onboundary = e => { if (eu === falando) o.palavra(e.charIndex || 0); };

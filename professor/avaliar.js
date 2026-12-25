@@ -37,9 +37,9 @@ function melhorLeitura(E, arestas, N, custo) {
     }
   }
   if (!D[N]) return [];
-  const H = []; let i = N, p = P;
-  while (i > 0) { const b = B[i][p]; if (!b) break; H.unshift(...b[2]); i = b[0]; p = b[1]; }
-  return H;
+  const H = [], W = []; let i = N, p = P;
+  while (i > 0) { const b = B[i][p]; if (!b) break; H.unshift(...b[2]); W.unshift(...b[2].map(() => b[0])); i = b[0]; p = b[1]; }
+  H.pal = W; return H;      // pal: de que palavra ouvida veio cada som
 }
 
 // Alinhamento final som a som: [{e: índice esperado|-1, h: som ouvido|null, ok}]
@@ -55,7 +55,7 @@ function alinhar(E, H, custo) {
   while (q || p) {
     if (q && p && eq(D[q][p], D[q - 1][p - 1] + custo(E[p - 1], H[q - 1]))) { out.unshift({ e: p - 1, h: H[q - 1], ok: custo(E[p - 1], H[q - 1]) === 0 }); q--; p--; }
     else if (p && eq(D[q][p], D[q][p - 1] + APAGA)) { out.unshift({ e: p - 1, h: null, ok: false }); p--; }
-    else { out.unshift({ e: -1, h: H[q - 1], ok: false, pos: p, borda: p === 0 || p === P }); q--; }
+    else { out.unshift({ e: -1, h: H[q - 1], ok: false, pos: p, borda: p === 0 || p === P, q: q - 1 }); q--; }
   }
   return out;
 }
@@ -65,7 +65,7 @@ function notas(E, pares, tokens) {
   const T = tokens.map(t => ({ ...t, bons: 0, total: 0, sobra: 0, disse: [] }));
   pares.forEach(x => {
     if (x.e >= 0) { const t = T[E[x.e].tok]; t.total++; if (x.ok) t.bons++; if (x.h) t.disse.push(x.h); }
-    else if (!x.borda) { const t = T[E[Math.min(x.pos, E.length - 1)].tok]; t.sobra++; t.disse.push(x.h); }
+    else if (!x.borda) { const t = T[E[x.grudado && x.pos ? x.pos - 1 : Math.min(x.pos, E.length - 1)].tok]; t.sobra += x.grudado ? 2 : 1; t.disse.push(x.h); }
   });
   let b = 0, tot = Math.max(0, pares.filter(x => x.borda).length - 2 - E.length * .15) * .5;
   T.forEach(t => { const n = t.total + t.sobra * .5; t.nota = n ? t.bons / n : 1; b += t.bons; tot += n; t.estado = t.nota > .99 ? 'certo' : t.nota >= .6 ? 'quase' : 'errado'; });
@@ -99,7 +99,7 @@ function esperadoJa(tokens) {
     if (ant && (m === 'ー' || m === VK[ant] || (m === 'う' && ant === 'o') || (m === 'い' && ant === 'e')) && (i > 0)) {
       longa = true; ok.add('ー').add(VK[ant]); if (ant === 'o') ok.add('う'); if (ant === 'e') ok.add('い');
     }
-    if (i === ms.length - 1 && i > 0) { if (m === 'は') ok.add('わ'); if (m === 'へ') ok.add('え'); }
+    if (i === ms.length - 1 && i > 0) { if (m === 'は') ok.add('わ'); if (m === 'へ') ok.add('え'); } else if (i && i === ms.length - 2 && m === 'へ' && /[はもの]/.test(ms[i + 1])) ok.add('え');      // どこへも
     E.push({ som: m, ok, tok, longa, v: m === 'ー' ? ant : vogal(m), fim: i === ms.length - 1, ini: i === 0 });
   }); });
   return E;
@@ -208,15 +208,42 @@ function esperadoEn(tokens, escolha) {
     ws.forEach((w, wi) => { const ps = pron(w), p = sons(ps[Math.min((escolha && escolha[tok]) || 0, ps.length - 1)]); p.forEach((som, i) => E.push({ som, tok, w, ini: i === 0 && wi === 0, fim: i === p.length - 1, prox: p[i + 1] || '' })); n++; }); if (!total) return n; });
   return E;
 }
+// O reconhecedor escreve número em algarismo; aqui volta a ser fala, em todos os jeitos possíveis:
+// 4729 → "four thousand…", "forty seven twenty nine", "four seven two nine" ; 7:30 → "seven thirty", "half past seven"
+const ORDI = { one: 'first', two: 'second', three: 'third', five: 'fifth', eight: 'eighth', nine: 'ninth', twelve: 'twelfth' };
+const ordEn = n => { const w = numEn(n).split(' '), u = w.pop(); return [...w, ORDI[u] || (u.endsWith('y') ? u.slice(0, -1) + 'ieth' : u + 'th')].join(' '); };
+function falasNum(d) {
+  const n = +d, o = [numEn(n)], um = (x, z) => [...x].map(c => c === '0' ? z : NE[c]).join(' ');
+  if (d.length > 1) { o.push(um(d, 'oh')); if (/0/.test(d)) o.push(um(d, 'zero')); }
+  if (d.length === 3) { const b = +d.slice(1); o.push(NE[d[0]] + ' ' + (b < 10 ? 'oh ' + NE[b] : numEn(b)), numEn(n).replace('hundred ', 'hundred and ')); }
+  if (d.length === 4) { const a = +d.slice(0, 2), b = +d.slice(2); o.push(numEn(a) + ' ' + (b ? (b < 10 ? 'oh ' : '') + numEn(b) : 'hundred')); }
+  if (/^one (hundred|thousand)/.test(o[0])) o.push(o[0].replace('one', 'a'));
+  return [...new Set(o)];
+}
+function falasHora(h, m, ap) {
+  const H = numEn(h), P = numEn(h % 12 + 1), M = m ? numEn(m) : '', o = !m ? [H, H + " o'clock"] : [H + ' ' + (m < 10 ? 'oh ' : '') + M, ...(m === 30 ? ['half past ' + H] : m === 15 ? ['quarter past ' + H, 'a quarter past ' + H] : m === 45 ? ['quarter to ' + P, 'a quarter to ' + P] : m < 30 ? [M + ' past ' + H] : [numEn(60 - m) + ' to ' + P])];
+  return ap ? [...o.map(x => x + ' ' + ap[0] + ' m'), ...o] : o;
+}
+function pedacosEn(txt) {
+  const out = [], re = /(\d{1,2}):(\d{2})(?:\s*([ap])\.?m\b\.?)?|(\d{1,2})\s*([ap])\.?m\b\.?|\$\s?(\d+)(?:\.(\d{2}))?|(\d+)(?:st|nd|rd|th)\b|(\d+)|([a-z][a-z']*|'[a-z]+)|([&%])/g; let m;
+  const t = limpaEn(txt).replace(/(\d),(\d{3})/g, '$1$2');
+  while ((m = re.exec(t))) {
+    if (m[2]) out.push(falasHora(+m[1], +m[2], m[3])); else if (m[5]) out.push(falasHora(+m[4], 0, m[5]));
+    else if (m[6]) out.push(falasNum(m[6]).flatMap(x => m[7] && +m[7] ? [`${x} dollars and ${numEn(+m[7])} cents`, `${x} ${numEn(+m[7])}`, `${x} dollars and ${numEn(+m[7])}`] : [x + (+m[6] === 1 ? ' dollar' : ' dollars')]));
+    else if (m[8]) out.push([ordEn(+m[8])]); else if (m[9]) out.push(falasNum(m[9])); else if (m[11]) out.push([m[11] === '&' ? 'and' : 'percent']); else { const w = m[10].replace(/'+$/, '') || m[10]; out.push([w]); }
+  }
+  return out;
+}
 function gradeEn(txt) {
-  const ws = palavrasEn(txt), N = ws.length, A = [];
-  ws.forEach((w, i) => {
-    const arr = pron(w).map(p => ({ ate: i + 1, sons: sons(p) }));
-    if (CONTR[w]) { let ps = ['']; CONTR[w].split(' ').forEach(x => { ps = ps.flatMap(a => pron(x).slice(0, 2).map(b => a + b)); }); ps.forEach(p => arr.push({ ate: i + 1, sons: sons(p) })); }
-    const par = w + ' ' + (ws[i + 1] || ''); if (EXPA[par]) pron(EXPA[par]).forEach(p => arr.push({ ate: i + 2, sons: sons(p) }));
-    A.push(arr);
+  const ps = pedacosEn(txt), N = ps.length, A = [];
+  ps.forEach((falas, i) => {
+    const arr = []; A.push(arr);
+    falas.forEach(f => { const ws = f.split(' '); if (ws.length === 1) pron(f).forEach(p => arr.push({ ate: i + 1, sons: sons(p) })); else arr.push({ ate: i + 1, sons: sons(ws.map(w => pron(w)[0]).join('')) }); });
+    const w = falas.length === 1 ? falas[0] : '';
+    if (CONTR[w]) { let q = ['']; CONTR[w].split(' ').forEach(x => { q = q.flatMap(a => pron(x).slice(0, 2).map(b => a + b)); }); q.forEach(p => arr.push({ ate: i + 1, sons: sons(p) })); }
+    const par = w && ps[i + 1] && ps[i + 1].length === 1 ? w + ' ' + ps[i + 1][0] : ''; if (EXPA[par]) pron(EXPA[par]).forEach(p => arr.push({ ate: i + 2, sons: sons(p) }));
   });
-  return { A, N, ws };
+  return { A, N, ps };
 }
 
 /* ═══════════ dicas: do par (esperado, ouvido) para a explicação ═══════════ */
@@ -251,6 +278,8 @@ function dicasJa(E, pares) {
   });
   return d;
 }
+// -ed de passado de verdade (need, bed e hundred não contam)
+const temEd = w => /[^e]ed$/.test(w) && w.length > 4 && !/(hundred|shred|naked|sacred|wicked|embed|shed)$/.test(w);
 function dicasEn(E, pares) {
   const d = []; const add = (id, tok) => { if (!d.some(x => x.id === id)) d.push({ id, tok }); };
   const V = c => VOGEN.includes(c);
@@ -258,21 +287,30 @@ function dicasEn(E, pares) {
     if (x.ok) return;
     if (x.e < 0) {
       const ant = pares[i - 1], prox = pares[i + 1];
-      if ('iɪəe'.includes(x.h)) { const pe = ant && ant.e >= 0 ? E[ant.e] : null, ne = prox && prox.e >= 0 ? E[prox.e] : null;
-        if (ne && ne.ini && ne.som === 's') add('en-s-inicial', ne.tok); else if (pe && /ed$/.test(pe.w)) add('en-ed', pe.tok); else if (pe && !V(pe.som)) add('en-vogal-extra', pe.tok); }
+      const pe = ant && ant.e >= 0 ? E[ant.e] : null, ne = prox && prox.e >= 0 ? E[prox.e] : null;
+      if (x.h === 'n' && pe && /ty$/.test(pe.w)) add('en-tonica', pe.tok);
+      else if (x.h === 'h') add('en-h-sobra', (ne || pe || E[0]).tok);
+      else if (x.h === 'l' && pe && pe.fim && x.grudado) add('en-l-sobra', pe.tok);
+      else if (pe && pe.fim && x.grudado && temEd(x.palavra || '') && ('td'.includes(x.h) || ('ɪə'.includes(x.h) && prox && prox.e < 0 && prox.h === 'd'))) add('en-ed-sobra', pe.tok);
+      else if (ant && ant.e < 0 && d.length) return;
+      else if ('iɪəeɛ'.includes(x.h)) { if (ne && ne.ini && ne.som === 's') add('en-s-inicial', ne.tok); else if (pe && temEd(pe.w)) add('en-ed', pe.tok); else if (pe && !V(pe.som)) add('en-vogal-extra', pe.tok); }
+      else if (!x.borda && pe && pe.fim) add('en-sobra', pe.tok);
       return;
     }
     const e = E[x.e], a = e.som, b = x.h;
-    if (a === 'θ') return add('en-th', e.tok); if (a === 'ð') return add('en-dh', e.tok);
+    if (a === 'θ') return add('en-th', e.tok); if (a === 'ð') return add('en-dh', e.tok); if (b === 'θ') return add('en-s-th', e.tok); if (b === 'ð') return add('en-d-dh', e.tok);
     if (!b) {
-      if (a === 'h') return add('en-h', e.tok);
-      if (e.fim && !V(a)) return add(/ed$/.test(e.w) ? 'en-ed' : a === 's' || a === 'z' ? 'en-s-final' : 'en-final', e.tok);
+      if (a === 'h') return add('en-h', e.tok); if (a === 'n' && /teen$/.test(e.w)) return add('en-tonica', e.tok);
+      if (temEd(e.w) && (e.fim || (E[x.e + 1] && E[x.e + 1].fim && 'ɪə'.includes(a)))) return add('en-ed', e.tok);
+      if (e.fim && a === 'l') return add('en-l', e.tok); if (e.fim && a === 'i') return add('en-y', e.tok);
+      if (V(a) && e.ini && e.prox === 's') return add('en-vogal-inicial', e.tok);
+      if (e.fim && !V(a)) return add(a === 's' || a === 'z' ? 'en-s-final' : 'en-final', e.tok);
       return add('en-faltou', e.tok);
     }
     const eh = (p, q) => (a === p && b === q) || (a === q && b === p);
     if (eh('i', 'ɪ')) add('en-i', e.tok); else if (eh('æ', 'ɛ') || eh('æ', 'a')) add('en-ae', e.tok); else if (eh('u', 'ʊ')) add('en-u', e.tok);
     else if (eh('ʌ', 'a') || eh('ə', 'a') || eh('ʌ', 'o')) add('en-uh', e.tok); else if ((a === 'r' && b === 'h') || (a === 'h' && b === 'r')) add('en-r', e.tok);
-    else if ((a === 't' && b === 'C') || (a === 'd' && b === 'J')) add('en-t', e.tok); else if (a === 'l' && 'wouʊ'.includes(b)) add('en-l', e.tok);
+    else if ((a === 't' && b === 'C') || (a === 'd' && b === 'J')) add('en-t', e.tok); else if ((a === 'C' && b === 't') || (a === 'J' && b === 'd')) add('en-ch', e.tok); else if (a === 'l' && 'wouʊ'.includes(b)) add('en-l', e.tok);
     else if ('mnŋ'.includes(a) && 'mnŋ'.includes(b)) add('en-n', e.tok); else if (eh('v', 'w') || eh('v', 'b')) add('en-v', e.tok);
     else if (eh('s', 'z') || eh('t', 'd') || eh('k', 'g') || eh('p', 'b') || eh('f', 'v')) add(e.fim ? 'en-voz-final' : 'en-voz', e.tok);
     else if (eh('ʃ', 'C') || eh('ʒ', 'J') || eh('ʃ', 's')) add('en-sh', e.tok); else if (a === 'ɝ' || b === 'ɝ') add('en-er', e.tok); else if (V(a)) add('en-vogal', e.tok); else add('en-geral', e.tok);
@@ -296,15 +334,36 @@ function umaJa(tokens, txt) {
   return { ...r, ouviu: txt, som: H.join(''), dicas: dicasJa(E, pares) };
 }
 function umaEn(tokens, txt) {
-  const { A, N } = gradeEn(txt); let esc = {}, E = esperadoEn(tokens, esc);
+  const { A, N, ps } = gradeEn(txt); let esc = {}, E = esperadoEn(tokens, esc);
   if (!E.length) return { nota: 0, tokens: [], ouviu: txt, som: '', dicas: [] };
-  const roda = () => { const H = melhorLeitura(E, A, N, custoEn), pares = alinhar(E, H, custoEn); return { H, pares, ...notas(E, pares, tokens) }; };
+  const roda = () => { const H = melhorLeitura(E, A, N, custoEn), pares = alinhar(E, H, custoEn), usadas = new Set(); let q = 0;
+    pares.forEach(x => { if (x.h) { x.w = H.pal[q++]; x.palavra = (ps[x.w] || [''])[0]; if (x.e >= 0) usadas.add(x.w); } });
+    // som a mais grudado na mesma palavra troca a palavra (part → party, sleep → asleep); em palavra à parte é só fala extra
+    pares.forEach(x => { if (x.e < 0 && x.borda && usadas.has(x.w)) { x.borda = false; x.grudado = true; } });
+    return { H, pares, ...notas(E, pares, tokens) }; };
   let r = roda();
   // palavra com duas pronúncias (read, live): fica a que mais combina com o que foi dito
   tokens.forEach((t, i) => { if (r.tokens[i].estado === 'certo') return; const ws = palavrasEn(t.s); if (ws.length !== 1) return; pron(ws[0]).slice(1, 3).forEach((_, k) => { const e2 = { ...esc, [i]: k + 1 }; const E0 = E; E = esperadoEn(tokens, e2); const q = roda(); if (q.nota > r.nota) { r = q; esc = e2; } else E = E0; }); });
-  r.tokens.forEach(t => { t.disse = t.disse.join(''); });
-  return { nota: r.nota, tokens: r.tokens, ouviu: txt, som: r.H.join(''), dicas: dicasEn(E, r.pares) };
+  const ditas = r.tokens.map(() => new Set()); r.pares.forEach((x, i) => { if (!x.h || !x.palavra) return; const e = x.e >= 0 ? E[x.e] : x.grudado ? E[x.pos ? x.pos - 1 : 0] : null; if (e) ditas[e.tok].add(x.palavra); });
+  r.tokens.forEach((t, i) => { t.disse = [...ditas[i]].join(' '); }); const dicas = dicasEn(E, r.pares);
+  // 13 no lugar de 30 é outro número, mesmo com quase todos os sons certos
+  dicas.filter(d => d.id === 'en-tonica').forEach(d => { const t = r.tokens[d.tok], tot = r.tokens.reduce((a, x) => a + x.total, 0); t.estado = 'errado'; r.nota = Math.max(0, Math.min(r.nota, Math.round(r.nota - t.total * .4 / tot * 100))); });
+  return { nota: r.nota, tokens: r.tokens, ouviu: txt, som: r.H.join(''), dicas };
 }
+
+/* ═══════════ escrita ═══════════
+   Japonês: romaji ou kana, comparado pelo som (aceita ou/oo/ō, wa/ha). Inglês: palavra por palavra, na grafia. */
+function escrita(lang, tokens, txt, paraKana) {
+  if (lang === 'ja') { const k = /[a-zāīūēō]/i.test(txt) ? txt.toLowerCase().replace(/ā/g, 'aa').replace(/ī/g, 'ii').replace(/ū/g, 'uu').replace(/ē/g, 'ee').replace(/ō/g, 'ou').replace(/m(?=[bp])/g, 'n').split(/[\s,.!?]+/).filter(Boolean).map(paraKana).join('').replace(/ゐ/g, 'うぃ').replace(/ゑ/g, 'うぇ') : txt; return avaliar('ja', tokens, [k]); }
+  const abre = ws => ws.flatMap(w => CONTR[w] ? CONTR[w].split(' ') : w === 'cannot' ? ['can', 'not'] : [w]).map(w => w === 'okay' ? 'ok' : w), E = tokens.flatMap((t, tok) => abre(palavrasEn(t.s)).map(w => ({ w, tok }))), semAp = new Map(tokens.flatMap(t => palavrasEn(t.s)).filter(w => w.includes("'")).map(w => [w.replace(/'/g, ''), w])), H = abre(palavrasEn(txt).map(w => semAp.get(w) || w)),      // im = I'm, dont = don't
+     n = E.length, m = H.length;
+  const D = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: m + 1 }, (_, j) => i && j ? 0 : i + j)), perto = (a, b) => { if (a === b) return 0; const d = dist(a, b); return d <= Math.max(1, Math.floor(a.length / 4)) && a.length > 2 ? .5 : 1; };
+  for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) D[i][j] = Math.min(D[i - 1][j] + 1, D[i][j - 1] + 1, D[i - 1][j - 1] + perto(E[i - 1].w, H[j - 1]));
+  const T = tokens.map(t => ({ ...t, tot: 0, ok: 0, disse: '' })); let i = n, j = m; while (i || j) { if (i && j && D[i][j] === D[i - 1][j - 1] + perto(E[i - 1].w, H[j - 1])) { const c = perto(E[i - 1].w, H[j - 1]), t = T[E[i - 1].tok]; t.tot++; t.ok += c === 0 ? 1 : c < 1 ? .5 : 0; if (c) t.disse = H[j - 1]; i--; j--; } else if (i && D[i][j] === D[i - 1][j] + 1) { T[E[i - 1].tok].tot++; i--; } else j--; }
+  T.forEach(t => { t.estado = !t.tot || t.ok === t.tot ? 'certo' : t.ok ? 'quase' : 'errado'; });
+  return { nota: Math.max(0, Math.round((1 - D[n][m] / Math.max(1, n)) * 100)), tokens: T, ouviu: txt, dicas: [] };
+}
+function dist(a, b) { const d = Array.from({ length: b.length + 1 }, (_, j) => j); for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return d[b.length]; }
 
 /* Põe leitura nos kanji de um texto qualquer, pelo dicionário: 今日は寒い → 今日[きょう]は 寒[さむ]い.
    Blocos: começa um novo quando vem kanji, katakana ou número depois de hiragana, e depois de pontuação. */
@@ -359,5 +418,5 @@ function anotar(txt) {
   } return o; }).join(' ');
 }
 
-G.Avaliar = { anotar, avaliar, moras, hira, carregarLeituras, carregarFonemas, palavrasEn, pron, sons, temLeituras: () => !!LEIT, temFonemas: () => !!FON, VOGEN };
+G.Avaliar = { anotar, escrita, avaliar, moras, hira, carregarLeituras, carregarFonemas, palavrasEn, pron, sons, temLeituras: () => !!LEIT, temFonemas: () => !!FON, VOGEN };
 })(typeof window === 'undefined' ? globalThis : window);

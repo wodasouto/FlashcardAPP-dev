@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#1a1a2e">
 <title>Flashcards — ウィリアム</title>
+<meta name="claude:search" content="Aplicativo de cartões e professor particular de japonês e inglês para quem fala português. O aluno fala no microfone, o app compara com a pronúncia certa, mostra o som errado e explica como corrigir. Tem treino diário com o daruma, frases, textos para ler em voz alta, diálogos, sons difíceis, aula em áudio, baralhos de flashcards e jogos. Visual escuro com vermelho torii. Language tutor, pronunciation coach, spaced repetition.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -201,6 +202,7 @@ header {
 .card-text, #type-answer-reveal, .game-opt, .mem-front-face, .bubble, #game-q-text, #bubble-q-text {
   white-space:pre-line; word-break:keep-all; overflow-wrap:break-word; overflow-wrap:anywhere;
 }
+#card-fig { margin-top:10px; font-size:1rem; color:#7a705f; letter-spacing:.01em; text-align:center; } #card-fig:empty { display:none; }
 .card-hint { margin-top:14px; font-size:.7rem; color:var(--muted); opacity:.55; }
 
 /* typing mode */
@@ -743,6 +745,7 @@ header {
       <div class="card-face card-back">
         <div class="card-label">Verso</div>
         <div class="card-text" id="back-text">—</div>
+        <div id="card-fig"></div>
         <div class="card-hint" id="back-tag"></div>
       </div>
     </div>
@@ -820,7 +823,7 @@ function store(key, value) {
     if (!storeWarned) { storeWarned = true; avisar('⚠️ O navegador não deixou salvar. O progresso desta sessão vai se perder ao fechar.'); }
   }
 }
-function save() { store('fc_folders', folders); }
+function save() { store('fc_folders', folders); if (window.ProfNuvem) ProfNuvem.mudouCartoes(); }
 function saveOpts() { store('fc_opts', opts); }
 
 // ══════════════════════════════════════
@@ -1419,6 +1422,9 @@ function showCard() {
   document.getElementById('back-tag').textContent = card.tag;
   setCardText('front-text', q);
   setCardText('back-text', a);
+  // inglês: pronúncia figurada no verso
+  const fig = document.getElementById('card-fig'); fig.textContent = '';
+  if (folderLang(folders[activeFolderIdx]) === 'en') Prof.dicionario('en').then(() => { if (deck[queue[cursor]] === card) { fig.textContent = card.front.split(/\s*\/\s*/)[0].split(/\s+/).map(Figurada).join(' '); shrinkToFit(fig.parentElement, document.getElementById('back-text')); } });
   document.getElementById('btn-speak-front').classList.remove('speaking');
   syncSpeakBtn();
 
@@ -2109,12 +2115,14 @@ renderLibrary();
 <!-- professor: voz, avaliação de pronúncia, curso e treinador -->
 <script src="professor/voz.js"></script>
 <script src="professor/avaliar.js"></script>
+<script src="professor/figurada.js"></script>
 <script src="professor/memoria.js"></script>
 <script src="professor/dicas.js"></script>
 <script src="professor/curso-ja.js"></script>
 <script src="professor/curso-en.js"></script>
 <script src="professor/professor.js"></script>
 <script src="professor/cartoes.js"></script>
+<script src="professor/escada.js"></script>
 <script src="professor/ia.js"></script>
 <script src="professor/telas.js"></script>
 <script src="professor/nuvem.js"></script>

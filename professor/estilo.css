@@ -101,3 +101,13 @@ rt { font-size:.52em; font-weight:400; user-select:none; }
 #fala-area { width:100%; display:none; margin-bottom:16px; text-align:center; } #fala-area.visible { display:block; }
 @media (max-width:380px) { .pf-frase { font-size:1.45rem; } .pf-linha { gap:14px; } .pf-resumo.quatro { grid-template-columns:repeat(2,1fr); } }
 @media (prefers-reduced-motion:reduce) { .daruma, .pf-mic::after, .pf-pinta, .pup { animation:none!important; } }
+
+/* karaokê de leitura */
+.tk.canta { background:#f0c674; border-radius:8px; box-shadow:0 0 0 3px #f0c674; } .tk.canta .tx, .tk.canta .ro { color:#1a1a2e !important; }
+/* escada */
+.pf-degraus { list-style:none; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:2px 0 18px; padding:0; align-items:end; } .pf-degraus li { font-size:.78rem; font-weight:600; text-align:center; padding:9px 4px; border-radius:10px 10px 4px 4px; background:rgba(255,255,255,.06); color:#a9a3b6; } .pf-degraus li:nth-child(2) { padding-top:17px; } .pf-degraus li:nth-child(3) { padding-top:25px; } .pf-degraus li.on { background:var(--torii); color:#fff; } .pf-degraus li.ok { background:rgba(63,158,118,.28); color:#a7d9c0; } .pf-degraus li.ok::before { content:'✓ '; }
+.pf-h2 { font-size:.95rem; font-weight:500; color:#cfc9da; margin:14px 0 10px; } .pf-cola { margin-bottom:12px; } .pf-cola[hidden] { display:none; }
+.pf-kana { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-bottom:10px; max-height:34vh; overflow-y:auto; } .pf-kana .pf-bloco { min-width:42px; min-height:42px; padding:6px 8px; font-size:1.15rem; } .pf-kana .apaga { background:rgba(255,255,255,.12); color:var(--paper); }
+.pf-pista { display:flex; flex-wrap:wrap; gap:8px 12px; font-size:1.1rem; font-family:'Noto Sans JP','Inter',sans-serif; margin:8px 0; } .pf-pista .errado, .pf-pista .quase { color:#f0c674; letter-spacing:2px; font-size:.85rem; align-self:center; } .pf-bt.on { border-color:var(--ouro); color:var(--ouro); }
+/* relâmpago */
+.pf-placar { display:grid; grid-template-columns:1fr 1fr; text-align:center; margin:4px 0 18px; } .pf-placar b { font-size:2.6rem; line-height:1.1; font-weight:600; font-variant-numeric:tabular-nums; } .pf-placar .t { color:var(--ouro); } .pf-placar small { color:#a9a3b6; font-size:.78rem; }

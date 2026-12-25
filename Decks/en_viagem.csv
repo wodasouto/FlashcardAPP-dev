@@ -1,0 +1,62 @@
+# en_viagem.csv — Aeroporto, hotel, rua e emergência
+# formato: frente;verso;tag
+airport;aeroporto;aeroporto
+passport;passaporte;aeroporto
+boarding pass;cartão de embarque;aeroporto
+gate;portão;aeroporto
+flight;voo;aeroporto
+delayed;atrasado;aeroporto
+luggage;bagagem;aeroporto
+suitcase;mala;aeroporto
+customs;alfândega;aeroporto
+aisle seat;assento no corredor;aeroporto
+window seat;assento na janela;aeroporto
+connecting flight;voo de conexão;aeroporto
+one-way ticket;passagem só de ida;transporte
+round trip;ida e volta;transporte
+train station;estação de trem;transporte
+bus stop;ponto de ônibus;transporte
+subway;metrô;transporte
+driver's license;carteira de motorista;transporte
+gas station;posto de gasolina;transporte
+traffic light;semáforo;transporte
+highway;rodovia;transporte
+reservation;reserva;hotel
+front desk;recepção;hotel
+room key;chave do quarto;hotel
+towel;toalha;hotel
+pillow;travesseiro;hotel
+elevator;elevador;hotel
+air conditioning;ar-condicionado;hotel
+Wi-Fi password;senha do Wi-Fi;hotel
+the shower isn't working;o chuveiro não funciona;hotel
+turn left;vire à esquerda;rua
+turn right;vire à direita;rua
+go straight;siga reto;rua
+next to;ao lado de;rua
+across from;em frente a;rua
+downtown;centro da cidade;rua
+sidewalk;calçada;rua
+block;quarteirão;rua
+menu;cardápio;restaurante
+check;conta;restaurante
+tip;gorjeta;restaurante
+fork;garfo;restaurante
+knife;faca;restaurante
+spoon;colher;restaurante
+rare;malpassada;restaurante
+well done;bem passada;restaurante
+tap water;água da torneira;restaurante
+sparkling water;água com gás;restaurante
+receipt;recibo / nota;compras
+change;troco;compras
+cash;dinheiro vivo;compras
+size;tamanho;compras
+fitting room;provador;compras
+on sale;em promoção;compras
+help!;socorro!;emergência
+call an ambulance;chame uma ambulância;emergência
+I'm lost;estou perdido;emergência
+pharmacy;farmácia;emergência
+I lost my wallet;perdi a carteira;emergência
+police station;delegacia;emergência

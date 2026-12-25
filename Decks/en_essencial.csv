@@ -1,0 +1,124 @@
+# en_essencial.csv — As palavras que mais aparecem na conversa
+# formato: frente;verso;tag
+hello;olá;cumprimentos
+please;por favor;cumprimentos
+thank you;obrigado;cumprimentos
+you're welcome;de nada;cumprimentos
+excuse me;com licença;cumprimentos
+sorry;desculpe;cumprimentos
+good night;boa noite (ao se despedir);cumprimentos
+see you later;até mais;cumprimentos
+who;quem;perguntas
+what;o que / qual;perguntas
+where;onde;perguntas
+when;quando;perguntas
+why;por que;perguntas
+how;como;perguntas
+how much;quanto;perguntas
+how many;quantos;perguntas
+which;qual (entre opções);perguntas
+because;porque;ligação
+but;mas;ligação
+so;então / por isso;ligação
+although;embora;ligação
+however;no entanto;ligação
+if;se;ligação
+while;enquanto;ligação
+until;até;ligação
+always;sempre;tempo
+never;nunca;tempo
+sometimes;às vezes;tempo
+often;com frequência;tempo
+usually;normalmente;tempo
+already;já;tempo
+still;ainda;tempo
+yet;ainda (na negativa);tempo
+soon;em breve;tempo
+today;hoje;tempo
+tomorrow;amanhã;tempo
+yesterday;ontem;tempo
+tonight;hoje à noite;tempo
+week;semana;tempo
+month;mês;tempo
+year;ano;tempo
+Monday;segunda-feira;dias
+Tuesday;terça-feira;dias
+Wednesday;quarta-feira;dias
+Thursday;quinta-feira;dias
+Friday;sexta-feira;dias
+Saturday;sábado;dias
+Sunday;domingo;dias
+father;pai;família
+mother;mãe;família
+brother;irmão;família
+sister;irmã;família
+son;filho;família
+daughter;filha;família
+husband;marido;família
+wife;esposa;família
+grandfather;avô;família
+grandmother;avó;família
+friend;amigo;família
+house;casa;casa
+kitchen;cozinha;casa
+bedroom;quarto;casa
+bathroom;banheiro;casa
+window;janela;casa
+door;porta;casa
+key;chave;casa
+table;mesa;casa
+chair;cadeira;casa
+water;água;comida
+bread;pão;comida
+rice;arroz;comida
+beans;feijão;comida
+meat;carne;comida
+chicken;frango;comida
+fish;peixe;comida
+egg;ovo;comida
+cheese;queijo;comida
+vegetables;legumes;comida
+fruit;fruta;comida
+breakfast;café da manhã;comida
+lunch;almoço;comida
+dinner;jantar;comida
+head;cabeça;corpo
+hand;mão;corpo
+foot;pé;corpo
+eye;olho;corpo
+ear;orelha;corpo
+mouth;boca;corpo
+stomach;estômago;corpo
+back;costas;corpo
+big;grande;adjetivos
+small;pequeno;adjetivos
+good;bom;adjetivos
+bad;ruim;adjetivos
+easy;fácil;adjetivos
+difficult;difícil;adjetivos
+cheap;barato;adjetivos
+expensive;caro;adjetivos
+early;cedo;adjetivos
+late;tarde / atrasado;adjetivos
+tired;cansado;adjetivos
+hungry;com fome;adjetivos
+thirsty;com sede;adjetivos
+happy;feliz;adjetivos
+busy;ocupado;adjetivos
+quiet;quieto / silencioso;adjetivos
+to understand;entender;verbos
+to need;precisar;verbos
+to want;querer;verbos
+to know;saber / conhecer;verbos
+to think;pensar / achar;verbos
+to try;tentar / experimentar;verbos
+to help;ajudar;verbos
+to ask;perguntar / pedir;verbos
+to answer;responder;verbos
+to learn;aprender;verbos
+to remember;lembrar;verbos
+to forget;esquecer;verbos
+to wait;esperar;verbos
+to arrive;chegar;verbos
+to leave;sair / partir;verbos
+to choose;escolher;verbos

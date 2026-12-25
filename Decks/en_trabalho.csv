@@ -1,0 +1,78 @@
+# en_trabalho.csv — Reunião, projeto, obra e armazenagem
+# formato: frente;verso;tag
+meeting;reunião;escritório
+deadline;prazo;escritório
+schedule;cronograma / agenda;escritório
+budget;orçamento;escritório
+customer;cliente;escritório
+supplier;fornecedor;escritório
+contract;contrato;escritório
+invoice;fatura / nota fiscal;escritório
+quote;cotação / proposta de preço;escritório
+report;relatório;escritório
+spreadsheet;planilha;escritório
+attachment;anexo;escritório
+agreement;acordo;escritório
+approval;aprovação;escritório
+requirement;requisito;escritório
+issue;problema / pendência;escritório
+goal;meta;escritório
+team;equipe;escritório
+to follow up;dar seguimento / cobrar retorno;reunião
+to postpone;adiar;reunião
+to agree;concordar;reunião
+to disagree;discordar;reunião
+to deliver;entregar;reunião
+to share the screen;compartilhar a tela;reunião
+Let's get started;vamos começar;reunião
+Let's move on;vamos adiante;reunião
+Any questions?;alguma pergunta?;reunião
+I'll get back to you;depois te dou um retorno;reunião
+Could you clarify that?;pode esclarecer isso?;reunião
+as soon as possible;o quanto antes;reunião
+construction site;canteiro de obras;obra
+foundation;fundação;obra
+concrete;concreto;obra
+steel;aço;obra
+beam;viga;obra
+column;pilar / coluna;obra
+roof;telhado / cobertura;obra
+bolt;parafuso;obra
+nut;porca;obra
+welding;soldagem;obra
+crane;guindaste;obra
+scaffolding;andaime;obra
+drawing;desenho técnico;obra
+layout;arranjo / planta baixa;obra
+assembly;montagem;obra
+installation;instalação;obra
+wiring;fiação elétrica;obra
+drill;furadeira / broca;obra
+wrench;chave de boca;obra
+crew;equipe de campo;obra
+safety helmet;capacete de segurança;segurança
+gloves;luvas;segurança
+harness;cinto de segurança;segurança
+hazard;perigo / risco;segurança
+fire extinguisher;extintor;segurança
+grain;grão;armazenagem
+corn;milho;armazenagem
+soybean;soja;armazenagem
+wheat;trigo;armazenagem
+harvest;colheita / safra;armazenagem
+silo;silo;armazenagem
+warehouse;armazém / galpão;armazenagem
+conveyor;transportador;armazenagem
+bucket elevator;elevador de caçambas;armazenagem
+grain dryer;secador de grãos;armazenagem
+fan;ventilador;armazenagem
+burner;queimador;armazenagem
+moisture;umidade;armazenagem
+storage capacity;capacidade de armazenagem;armazenagem
+truck scale;balança rodoviária;armazenagem
+maintenance;manutenção;operação
+spare part;peça de reposição;operação
+downtime;tempo parado;operação
+warranty;garantia;operação
+startup;partida / entrada em operação;operação
+training;treinamento;operação

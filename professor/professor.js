@@ -65,7 +65,7 @@ function deCartao(c, id, l) {
 let dic = {};
 async function dicionario(l) {
   if (dic[l]) return dic[l];
-  return dic[l] = fetch(new URL(l === 'ja' ? 'leituras-ja.txt' : 'fonemas-en.txt', PASTA)).then(r => { if (!r.ok) throw 0; return r.text(); }).then(t => (l === 'ja' ? Avaliar.carregarLeituras(t) : Avaliar.carregarFonemas(t))).catch(() => { dic[l] = null; });
+  return dic[l] = fetch(new URL(l === 'ja' ? 'leituras-ja.txt' : 'fonemas-en.txt', PASTA)).then(r => { if (!r.ok) throw 0; return r.text(); }).then(t => { if (l === 'ja') return Avaliar.carregarLeituras(t); const n = Avaliar.carregarFonemas(t); if (G.Figurada) Figurada.completar(); return n; }).catch(() => { dic[l] = null; });
 }
 const PASTA = new URL('.', document.currentScript.src);
 function avaliar(l, alvos, alts) { let m = null; alvos.forEach(j => { const r = Avaliar.avaliar(l, typeof j === 'string' ? tokens(j, l) : j, alts); if (!m || r.nota > m.nota) m = { ...r, alvo: j }; }); return m; }
@@ -82,12 +82,14 @@ function sonsDa(l, tk) {
       if (m === 'ー' || (i && /[おこそとのほもよろごぞどぼぽょ]$/.test(a) && m === 'う') || (/[えけせてねへめれげぜでべぺ]$/.test(a) && m === 'い')) s.add('ja-longa-falta'); if (i === ms.length - 1 && /[えけせてねめれげぜでべおことのもよろごどぼ]$/.test(m)) s.add('ja-vogal-fechada');
     });
   } else Avaliar.palavrasEn(tk.s).forEach(w => { const p = Avaliar.sons(Avaliar.pron(w)[0]).join(''), tem = c => p.includes(c);
-    if (tem('θ')) s.add('en-th'); if (tem('ð')) s.add('en-dh'); if (tem('ɪ') || tem('i')) s.add('en-i'); if (tem('æ')) s.add('en-ae'); if (tem('ʊ')) s.add('en-u'); if (tem('ʌ')) s.add('en-uh'); if (p[0] === 'h') s.add('en-h'); if (p[0] === 'r') s.add('en-r'); if (/l$/.test(p)) s.add('en-l'); if (/[mnŋ]$/.test(p)) s.add('en-n'); if (tem('v')) s.add('en-v'); if (/ed$/.test(w)) s.add('en-ed'); if (/^s[ptkmnlw]/.test(p)) s.add('en-s-inicial'); if (/[ptkbdg]$/.test(p)) s.add('en-vogal-extra'); if (tem('ɝ')) s.add('en-er'); });
+    if (tem('θ')) s.add('en-th'); if (tem('ð')) s.add('en-dh'); if (tem('ɪ') || tem('i')) s.add('en-i'); if (tem('æ')) s.add('en-ae'); if (tem('ʊ')) s.add('en-u'); if (tem('ʌ')) s.add('en-uh'); if (p[0] === 'h') s.add('en-h'); if (p[0] === 'r') s.add('en-r'); if (/l$/.test(p)) s.add('en-l'); if (/[mnŋ]$/.test(p)) s.add('en-n'); if (tem('v')) s.add('en-v'); if (/ed$/.test(w)) s.add('en-ed'); if (/^s[ptkmnlw]/.test(p)) s.add('en-s-inicial'); if (/[ptkbdg]$/.test(p)) { s.add('en-vogal-extra'); s.add('en-final'); } if (/[sz]$/.test(p)) s.add('en-s-final'); if (/(teen|ty)$/.test(w) && /^(thir|four|fif|six|seven|eigh|nine|for)/.test(w)) s.add('en-tonica'); if (/[ʃC]/.test(p)) s.add('en-sh'); if (/^[td]/.test(p)) s.add('en-t'); if (/[bgvzd]$/.test(p)) s.add('en-voz-final'); if (tem('ɝ')) s.add('en-er'); });
   return s;
 }
+// Dica no sentido contrário conta no mesmo som (faltou っ / sobrou っ)
+const BASE = { 'ja-longa-sobra': 'ja-longa-falta', 'ja-tsu-sobra': 'ja-tsu-falta', 'ja-vogal': 'ja-vogal-fechada', 'en-s-th': 'en-th', 'en-d-dh': 'en-dh', 'en-ch': 'en-t', 'en-y': 'en-vogal-extra', 'en-vogal-inicial': 'en-s-inicial', 'en-ed-sobra': 'en-ed', 'en-h-sobra': 'en-h', 'en-l-sobra': 'en-l' };
 function contabilizar(l, f, r) {
   Memoria.marcar({ fala: 1, nota: r.nota }, l);
-  if (r.vazio) return; if (r.nota >= 40) r.dicas.forEach(d => Memoria.som(d.id, false, l));      // frase toda diferente não diz nada sobre um som
+  if (r.vazio) return; if (r.nota >= 40) r.dicas.forEach(d => { const id = BASE[d.id] || d.id; if (Dicas[id] && Dicas[id].p) Memoria.som(id, false, l); });      // frase toda diferente não diz nada sobre um som
   r.tokens.forEach(t => { if (t.estado === 'certo') sonsDa(l, t).forEach(id => Memoria.som(id, true, l)); });
   if (f && f.id) { if (passou(r.nota)) Memoria.acertou(f.id, l); else Memoria.errou({ id: f.id, nota: r.nota, ouvi: r.ouviu, dica: (r.dicas[0] || {}).id }, l); } Memoria.salvar();
 }
@@ -105,8 +107,8 @@ const aviso = (t, ms = 2600) => { $$('.pf-aviso').forEach(x => x.remove()); cons
 /* ═══ microfone ═══ */
 const MIC = '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/></svg>';
 const AJUDA = {
-  permissao: ['O microfone está bloqueado', '<p>O navegador não deixou usar o microfone.</p><p><b>No iPhone:</b> toque no botão à esquerda do endereço do site, depois em <b>Ajustes do Site</b>, e deixe <b>Microfone</b> em Permitir. Se não aparecer, abra Ajustes do iPhone, Privacidade e Segurança, Reconhecimento de Fala e ligue o Safari.</p><p>Enquanto isso, dá para falar pelo microfone do teclado.</p>'],
-  servico: ['Reconhecimento de voz desligado', '<p><b>No iPhone</b>, abra o app no <b>Safari</b> (Chrome e outros não têm esse recurso) e ligue a <b>Siri</b> ou o <b>Ditado</b>: Ajustes, Geral, Teclado, Ativar Ditado.</p><p>Se você abriu dentro de outro aplicativo, escolha "Abrir no Safari".</p><p>Enquanto isso, dá para falar pelo microfone do teclado.</p>'],
+  permissao: ['O microfone está bloqueado', (G.claude ? '<p><b>Abriu pelo aplicativo do Claude?</b> Lá o microfone não funciona. Abra este mesmo link no Safari ou no Chrome.</p>' : '') + '<p>O navegador não deixou usar o microfone.</p><p><b>No iPhone:</b> toque no botão à esquerda do endereço do site, depois em <b>Ajustes do Site</b>, e deixe <b>Microfone</b> em Permitir. Se não aparecer, abra Ajustes do iPhone, Privacidade e Segurança, Reconhecimento de Fala e ligue o Safari.</p><p>Enquanto isso, dá para falar pelo microfone do teclado.</p>'],
+  servico: ['Reconhecimento de voz desligado', '<p><b>No iPhone</b>, abra o app no <b>Safari</b> (Chrome e outros não têm esse recurso) e ligue a <b>Siri</b> ou o <b>Ditado</b>: Ajustes, Geral, Teclado, Ativar Ditado.</p><p>Se você abriu dentro de outro aplicativo, ou por um ícone na Tela de Início, abra o endereço direto no Safari.</p><p>Enquanto isso, dá para falar pelo microfone do teclado.</p>'],
   'sem-suporte': ['Este navegador não reconhece voz', '<p>Abra o app no <b>Safari</b> (iPhone) ou no <b>Chrome</b> (Android e computador).</p><p>Aqui você pode falar pelo microfone do teclado: toque na caixa de texto e no ícone de microfone do teclado.</p>'],
   surdo: ['O microfone do Safari travou', '<p>É um defeito conhecido do iOS: depois de algumas falas, o Safari para de escutar.</p><p>O que resolve:</p><ol><li>Espere 1 minuto e tente de novo; ou</li><li>Feche o Safari por completo (arraste para cima e jogue fora) e abra outra vez.</li></ol><p>Ou siga agora pelo microfone do teclado.</p>'],
   lingua: ['Idioma não instalado', '<p>O reconhecimento deste idioma não está disponível no aparelho. No iPhone, adicione o teclado do idioma em Ajustes, Geral, Teclado, Teclados e ligue o Ditado.</p>'],
@@ -147,15 +149,14 @@ function doca(onde, o) {
 function pintar(raiz, r, l) {
   r.tokens.forEach((t, i) => { const e = $(`.tk[data-i="${i}"]`, raiz); if (!e) return; e.classList.remove('certo', 'quase', 'errado'); e.classList.add(t.estado); });
 }
-const ipa = s => '/' + s.replace(/A/g, 'aʊ').replace(/I/g, 'aɪ').replace(/O/g, 'ɔɪ').replace(/e/g, 'eɪ').replace(/o/g, 'oʊ').replace(/C/g, 'tʃ').replace(/J/g, 'dʒ').replace(/y/g, 'j') + '/';
 function painel(r, l, curto) {
-  const fx = faixa(r.nota), [a, b] = um(IDIOMA[l][fx]), erradas = r.tokens.filter(t => t.estado !== 'certo').slice(0, 3);
-  const longe = r.nota < 40 && r.tokens.length > 1, d = longe && !r.vazio ? { t: 'Vamos por partes', x: 'Saiu bem diferente da frase. Toque palavra por palavra para ouvir, repita uma de cada vez e só depois junte tudo.' } : r.dicas.map(x => ({ ...x, ...Dicas[x.id] })).filter(x => x.t)[0];
+  const fx = faixa(r.nota), [a, b] = um(IDIOMA[l][fx]), longe = r.nota < 40 && r.tokens.length > 1, erradas = longe ? [] : r.tokens.filter(t => t.estado !== 'certo').slice(0, 3);
+  const d = longe && !r.vazio ? { t: 'Vamos por partes', x: 'Saiu bem diferente da frase. Toque palavra por palavra para ouvir, repita uma de cada vez e só depois junte tudo.' } : r.dicas.map(x => ({ ...x, ...Dicas[x.id] })).filter(x => x.t)[0];
   if (curto && r.nota >= 95) return `<div class="pf-result ${fx}"><div class="pf-nota"><b>${r.nota}</b><div><span lang="${l}">${esc(a)}</span><small>${esc(b)}</small></div></div></div>`;
   return `<div class="pf-result ${fx}"><div class="pf-nota"><b>${r.nota}</b><div><span lang="${l}">${esc(a)}</span><small>${esc(b)}</small></div></div>
     ${r.vazio ? '' : `<div class="pf-ouvi">O app ouviu: <b lang="${l}">${esc(r.ouviu)}</b></div>`}
     ${r.duvida && passou(r.nota) ? `<div class="pf-ouvi">Entendi, mas com dúvida: também soou como <b lang="${l}">${esc(r.duvida)}</b>.</div>` : ''}
-    ${erradas.length && !r.vazio ? `<ul class="pf-erros">${erradas.map(t => `<li><button class="pf-ex ${l}" data-diz="${esc(falavelTk(t, l))}" data-solto="1">${rubi(t, l)}</button> <span>${t.disse ? 'você disse <b>' + esc(l === 'ja' ? t.disse : ipa(t.disse)) + '</b>' : 'não apareceu'}</span></li>`).join('')}</ul>` : ''}
+    ${erradas.length && !r.vazio ? `<ul class="pf-erros">${erradas.map(t => `<li><button class="pf-ex ${l}" data-diz="${esc(falavelTk(t, l))}" data-solto="1">${rubi(t, l)}</button> <span>${t.disse ? 'você disse <b>' + esc(t.disse) + '</b>' : 'não apareceu'}</span></li>`).join('')}</ul>` : ''}
     ${d ? `<div class="pf-dica"><b>${esc(d.t)}</b><p>${esc(d.x)}</p>${G.ProfIA && !curto && ProfIA.ligada() ? `<button class="pf-ex" data-explica="${esc(JSON.stringify({ l, certo: r.tokens.map(t => t.s).join(l === 'ja' ? '' : ' '), ouvi: r.ouviu }))}">🧑‍🏫 Explique meu erro</button>` : ''}${d.o ? `<div class="pf-exs">${d.o.map(x => `<button class="pf-ex ${l}" data-diz="${esc(x)}">🔊 ${esc(x)}</button>`).join('')}</div>` : ''}</div>` : ''}</div>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-diz]'); if (b) { e.stopPropagation(); const l = b.classList.contains('en') ? 'en' : 'ja'; Voz.falar(l === 'ja' && !b.dataset.solto ? falavel(b.dataset.diz, l) : b.dataset.diz, l, { vel: .85 }); return; }
@@ -247,18 +248,34 @@ const PASSOS = {
   // Leitura em voz alta, frase por frase
   texto(p, c, d) {
     const l = T.l, X = p.x || curso(l).textos.find(t => t.id === p.id); if (!X) return avancar(); let i = 0, tent = 0; const notas = [];
-    c.innerHTML = `${rotulo('Leia em voz alta')}<h2 class="pf-h">${l === 'ja' && X.j ? tokens(X.j, l).map(t => rubi(t, l)).join('') : esc(X.t)}</h2>${l === 'ja' ? `<p class="pf-sub">${esc(X.t)}</p>` : ''}${ferramentas(l)}<div class="pf-papel texto">${X.f.map((f, n) => `<div class="pf-linhat" data-n="${n}">${fraseHTML(f, l)}<div class="pf-pt trad">${esc(f.p)}</div></div>`).join('')}</div><div class="pf-saida"></div>`;
+    c.innerHTML = `${rotulo('Leia em voz alta')}<h2 class="pf-h">${l === 'ja' && X.j ? tokens(X.j, l).map(t => rubi(t, l)).join('') : esc(X.j || X.t)}</h2>${X.j ? `<p class="pf-sub">${esc(X.t)}</p>` : ''}${ferramentas(l)}<div class="pf-papel texto">${X.f.map((f, n) => `<div class="pf-linhat" data-n="${n}">${fraseHTML(f, l)}<div class="pf-pt trad">${esc(f.p)}</div></div>`).join('')}</div><div class="pf-saida"></div>`;
     $$('.pf-frase', c).forEach((e, n) => e.dataset.j = X.f[n].j); vista(c);
     const saida = $('.pf-saida', c), linha = n => $(`.pf-linhat[data-n="${n}"]`, c), diz = v => Voz.falar(falavel(X.f[i].j, l), l, { vel: v });
     function ir() {
       tent = 0; $$('.pf-linhat', c).forEach((e, n) => { e.classList.toggle('atual', n === i); e.classList.toggle('lida', n < i); }); linha(i).scrollIntoView({ behavior: 'smooth', block: 'center' }); $('.pf-saida', c).innerHTML = '';
       d.innerHTML = ''; micro = doca(d, { l, alvos: [X.f[i].j], silencio: 1700, teto: 16000, ouvir: () => diz(1), devagar: () => diz(.6), pronto });
+      if (!i && Voz.temVoz) { const b = el('<button class="pf-link">🎶 Acompanhar a voz</button>'); b.onclick = () => { micro.fechar(); junto(); }; d.append(b); }
     }
     function pronto(r) {
       tent++; T.falas++; notas[i] = Math.max(notas[i] || 0, r.nota); contabilizar(l, { ...X.f[i], id: X.id + '.' + i }, r); pintar($('.pf-frase', linha(i)), r, l); Voz.bip(passou(r.nota) ? 'certo' : r.nota >= 60 ? 'quase' : 'errado'); linha(i).after(saida); saida.innerHTML = painel(r, l, true); saida.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      const seg = () => { if (++i < X.f.length) return ir(); saida.innerHTML = ''; $$('.pf-linhat', c).forEach(e => { e.classList.remove('atual'); e.classList.add('lida'); }); botoes(d, [['📜 Ler tudo de uma vez', corrida], ['Terminar leitura', fim]]); }, outra = () => { saida.innerHTML = ''; d.innerHTML = ''; micro = doca(d, { l, alvos: [X.f[i].j], silencio: 1700, teto: 16000, ouvir: () => diz(1), devagar: () => diz(.6), pronto }); micro.escutar(); };
+      const seg = () => { if (++i < X.f.length) return ir(); seguir(); }, outra = () => { saida.innerHTML = ''; d.innerHTML = ''; micro = doca(d, { l, alvos: [X.f[i].j], silencio: 1700, teto: 16000, ouvir: () => diz(1), devagar: () => diz(.6), pronto }); micro.escutar(); };
       micro.fechar(); botoes(d, passou(r.nota) ? [['🎤 De novo', outra], [i < X.f.length - 1 ? 'Próxima frase' : 'Continuar', seg]] : [['🔊', () => diz(.7)], ['Seguir', seg], ['🎤 De novo', outra]]);
     }
+    // Karaokê de leitura (shadowing): a voz lê, as palavras acendem e você fala junto
+    let cantando = 0;
+    async function junto() {
+      const eu = ++cantando, vivo = () => T && c.isConnected && eu === cantando; saida.innerHTML = ''; $$('.tk', c).forEach(x => x.classList.remove('certo', 'quase', 'errado')); let vel = cfg('velJunto') || .8;
+      const parar = () => { cantando++; Voz.calar(); $$('.canta', c).forEach(x => x.classList.remove('canta')); };
+      const barra = () => botoes(d, [['🐢 Lento', () => { cfg('velJunto', Math.max(.5, vel - .1)); parar(); junto(); }], ['🐇 Rápido', () => { cfg('velJunto', Math.min(1.1, vel + .1)); parar(); junto(); }], ['Parar', () => { parar(); if (i >= X.f.length) { i = X.f.length - 1; seguir(); } else ir(); }]]); barra();
+      for (let n = 0; n < X.f.length && vivo(); n++) {
+        $$('.pf-linhat', c).forEach((e, k) => { e.classList.toggle('atual', k === n); e.classList.toggle('lida', k < n); }); const L = linha(n), tks = $$('.tk', L), ts = tokens(X.f[n].j, l), sep = l === 'ja' ? 0 : 1; L.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const ini = []; ts.reduce((a, t) => { ini.push(a); return a + t.s.length + sep; }, 0); const peso = ts.map(t => l === 'ja' ? Avaliar.moras(t.k).length + (/[、。]$/.test(t.k) ? 1.5 : 0) : t.s.length + 1.5), acende = k => tks.forEach((x, q) => x.classList.toggle('canta', q === k)); let real = false; const rel = [];
+        await Voz.falar(falavel(X.f[n].j, l), l, { vel, comeca: () => { let t = 0; peso.forEach((p, k) => { rel.push(setTimeout(() => vivo() && !real && acende(k), t)); t += p * (l === 'ja' ? 145 : 72) / vel; }); }, palavra: ci => { if (!vivo()) return; real = true; let k = 0; while (k + 1 < ini.length && ini[k + 1] <= ci) k++; acende(k); } });
+        rel.forEach(clearTimeout); acende(-1); if (vivo()) await Voz.espera(350);
+      }
+      if (!vivo()) return; Memoria.marcar({ fala: 1 }, l); botoes(d, [['🎶 De novo', junto], i ? ['📜 Agora sozinho', corrida] : ['🎤 Agora sozinho', () => { cantando++; ir(); }]]);
+    }
+    const seguir = () => { saida.innerHTML = ''; $$('.pf-linhat', c).forEach(e => { e.classList.remove('atual'); e.classList.add('lida'); }); botoes(d, [['🎶 Junto', junto], ['📜 Tudo de uma vez', corrida], ['Terminar', fim]]); };
     // Leitura corrida: o texto inteiro de uma vez, com velocidade
     function corrida() {
       $$('.tk', c).forEach(x => x.classList.remove('certo', 'quase', 'errado')); $$('.pf-linhat', c).forEach(e => { e.classList.add('atual'); e.classList.remove('lida'); }); saida.innerHTML = ''; linha(0).scrollIntoView({ behavior: 'smooth', block: 'center' }); d.innerHTML = '';
@@ -266,7 +283,7 @@ const PASSOS = {
       micro = doca(d, { l, alvos: [todos], silencio: 3200, teto: 75000, longo: true, ouvir: async () => { for (const f of X.f) { if (!T || !c.isConnected || ini) return; await Voz.falar(falavel(f.j, l), l); } }, comecou: () => { ini = Date.now(); }, pronto(r) {
         const seg = r.seg; T.falas++; notas.push(r.nota); contabilizar(l, null, r); let k = 0; X.f.forEach((f, n) => { const q = tokens(f.j, l).length; pintar($('.pf-frase', linha(n)), { tokens: r.tokens.slice(k, k + q) }, l); k += q; });
         const ritmo = l === 'ja' ? Math.round(todos.reduce((a, t) => a + Avaliar.moras(t.k).length, 0) * (r.nota / 100) / seg * 60) + ' sílabas por minuto (um nativo lê por volta de 400)' : Math.round(todos.length * (r.nota / 100) / seg * 60) + ' palavras por minuto (um nativo lê por volta de 150)';
-        linha(X.f.length - 1).after(saida); saida.innerHTML = painel({ ...r, ouviu: '', vazio: true }, l, true) + (seg > 2 ? `<p class="pf-velo">${ritmo}</p>` : ''); saida.scrollIntoView({ behavior: 'smooth', block: 'end' }); Voz.bip(passou(r.nota) ? 'certo' : 'quase'); micro.fechar(); botoes(d, [['🎤 De novo', corrida], ['Terminar leitura', fim]]); } });
+        linha(X.f.length - 1).after(saida); saida.innerHTML = painel({ ...r, ouviu: '', vazio: true }, l, true) + (seg > 2 ? `<p class="pf-velo">${ritmo}</p>` : ''); saida.scrollIntoView({ behavior: 'smooth', block: 'end' }); Voz.bip(passou(r.nota) ? 'certo' : 'quase'); micro.fechar(); botoes(d, [['🎤 De novo', corrida], ['Terminar', fim]]); } });
     }
     function fim() { const m = Math.round(notas.reduce((a, b) => a + (b || 0), 0) / notas.length); if (X.id) { Memoria.M(l).textos[X.id] = { nota: Math.max(m, (Memoria.M(l).textos[X.id] || {}).nota || 0), d: Memoria.chaveDia() }; Memoria.salvar(); } avancar(m); }
     ir();
@@ -323,5 +340,5 @@ function relatorio(t) {
   botoes(d, [['Fechar', fechar]]);
 }
 
-G.Prof = { $, $$, esc, el, mistura, um, S, lang, curso, cfg, IDIOMA, tokens, falavel, rubi, fraseHTML, rico, frase, deCartao, dicionario, avaliar, contabilizar, faixa, passou, perguntar, aviso, doca, painel, pintar, treinar, fechar, avancar, botoes, rotulo, vista, ferramentas, sonsDa, abrirTela, PASTA, AJUDA, MIC, get T() { return T; }, usarMicro: m => { micro = m; } };
+G.Prof = { PASSOS, repetirNoFim, $, $$, esc, el, mistura, um, S, lang, curso, cfg, IDIOMA, tokens, falavel, rubi, fraseHTML, rico, frase, deCartao, dicionario, avaliar, contabilizar, faixa, passou, perguntar, aviso, doca, painel, pintar, treinar, fechar, avancar, botoes, rotulo, vista, ferramentas, sonsDa, abrirTela, PASTA, AJUDA, MIC, get T() { return T; }, usarMicro: m => { micro = m; } };
 })(window);
