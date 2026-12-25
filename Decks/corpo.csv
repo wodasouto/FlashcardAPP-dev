@@ -1,0 +1,21 @@
+# corpo.csv — Partes do Corpo · からだ
+# formato: frente;verso;tag   (\n = quebra de linha)
+atama;cabeça\nあたま;corpo
+kami;cabelo\nかみ;corpo
+me;olho\nめ;corpo
+hana;nariz\nはな;corpo
+kuchi;boca\nくち;corpo
+mimi;orelha\nみみ;corpo
+kubi;pescoço\nくび;corpo
+kata;ombro\nかた;corpo
+ude;braço\nうで;corpo
+hiji;cotovelo\nひじ;corpo
+te;mão\nて;corpo
+yubi;dedo\nゆび;corpo
+mune;peito\nむね;corpo
+onaka;barriga\nおなか;corpo
+senaka;costas\nせなか;corpo
+ashi;perna / pé\nあし;corpo
+hiza;joelho\nひざ;corpo
+kao;rosto\nかお;corpo
+ashikubi;tornozelo\nあしくび;corpo

@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Flashcards//Professor//PT-BR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:professor-10h@flashcards
+DTSTAMP:20261225T000000Z
+DTSTART:20261225T100000
+DURATION:PT15M
+RRULE:FREQ=DAILY
+SUMMARY:Pintar o daruma: treino de idioma
+DESCRIPTION:Abra o app e fale em voz alta. O treino do dia leva uns 12 minutos.
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:O daruma está com os olhos em branco. Hora do treino.
+TRIGGER:PT0M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

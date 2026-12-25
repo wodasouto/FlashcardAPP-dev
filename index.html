@@ -2,7 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1a1a2e">
 <title>Flashcards — ウィリアム</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -50,31 +51,6 @@ header {
 /* ════ LIBRARY ════ */
 #screen-library { width:100%; max-width:720px; display:flex; flex-direction:column; gap:22px; }
 
-/* GitHub Decks Section */
-#github-decks-section {
-  background:var(--panel); border:1px solid rgba(255,255,255,.08);
-  border-radius:14px; padding:16px; margin-bottom:6px;
-}
-#github-decks-section h3 {
-  font-size:.82rem; font-weight:600; margin-bottom:10px; opacity:.85;
-}
-#github-deck-list {
-  display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:10px;
-}
-.github-deck-card {
-  background:var(--panelb); border:1px solid rgba(255,255,255,.1);
-  border-radius:10px; padding:12px; cursor:pointer;
-  transition:background .18s,border-color .18s,transform .12s;
-  display:flex; flex-direction:column; gap:6px;
-}
-.github-deck-card:hover { background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.2); transform:translateY(-1px); }
-.github-deck-card.loading { opacity:.5; pointer-events:none; }
-.deck-name { font-size:.8rem; font-weight:600; word-break:break-word; }
-.deck-meta { font-size:.65rem; opacity:.5; }
-.deck-icon { font-size:1.2rem; margin-bottom:2px; }
-#github-loading { font-size:.7rem; opacity:.5; text-align:center; padding:8px; }
-#github-error { font-size:.7rem; color:#f5c6c1; padding:8px; text-align:center; }
-
 #drop-zone {
   border:1.5px dashed rgba(255,255,255,.15); border-radius:14px;
   padding:26px 24px; text-align:center; cursor:pointer;
@@ -114,6 +90,7 @@ header {
 .folder-title { font-size:.88rem; font-weight:600; line-height:1.3; word-break:break-word; }
 .folder-meta { font-size:.7rem; opacity:.4; }
 .folder-streak { font-size:.68rem; color:#f0c674; opacity:.75; }
+.srs-due { font-size:.68rem; color:#f5c6c1; opacity:.85; }
 .folder-del {
   position:absolute; top:10px; right:10px;
   background:none; border:none; color:rgba(255,255,255,.2);
@@ -142,6 +119,7 @@ header {
   background:#22223a; border:1px solid rgba(255,255,255,.12);
   border-radius:12px; padding:8px;
   box-shadow:0 8px 32px rgba(0,0,0,.4);
+  max-height:min(52vh,380px); overflow-y:auto; overscroll-behavior:contain;
 }
 #tag-dropdown.open { display:block; }
 .tag-opt {
@@ -218,24 +196,12 @@ header {
   transform:rotateY(180deg);
 }
 .card-label { font-size:.62rem; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:18px; align-self:flex-start; }
-.card-text { font-family:'Noto Sans JP',sans-serif; font-size:1.7rem; font-weight:400; color:var(--ink); text-align:center; line-height:1.5; word-break:break-word; }
+.card-text { font-family:'Noto Sans JP',sans-serif; font-size:1.7rem; font-weight:400; color:var(--ink); text-align:center; line-height:1.5; }
+/* "\n" do CSV vira quebra de linha; japonês só quebra no meio da palavra se ela sozinha não couber */
+.card-text, #type-answer-reveal, .game-opt, .mem-front-face, .bubble, #game-q-text, #bubble-q-text {
+  white-space:pre-line; word-break:keep-all; overflow-wrap:break-word; overflow-wrap:anywhere;
+}
 .card-hint { margin-top:14px; font-size:.7rem; color:var(--muted); opacity:.55; }
-
-/* speak button on front card */
-#btn-speak-front {
-  margin-top:12px; background:none; border:1px solid rgba(44,44,44,.2);
-  border-radius:8px; padding:5px 14px; font-size:.72rem; color:var(--muted);
-  cursor:pointer; font-family:'Inter',sans-serif; transition:background .18s,color .18s;
-}
-#btn-speak-front:hover { background:rgba(44,44,44,.06); color:var(--ink); }
-#btn-speak-front.speaking { color:var(--torii); border-color:var(--torii); }
-  margin-top:16px; background:none; border:1px solid rgba(44,44,44,.25);
-  border-radius:8px; padding:5px 14px; font-size:.75rem; color:var(--muted);
-  cursor:pointer; font-family:'Inter',sans-serif; transition:background .18s,color .18s;
-  display:none;
-}
-#btn-speak:hover { background:rgba(44,44,44,.08); color:var(--ink); }
-#btn-speak.speaking { color:var(--torii); border-color:var(--torii); }
 
 /* typing mode */
 #type-area { width:100%; display:none; flex-direction:column; align-items:center; gap:10px; margin-bottom:20px; }
@@ -277,6 +243,13 @@ header {
 #btn-flip:hover { background:rgba(255,255,255,.14); }
 #btn-yes  { background:rgba(45,106,79,.22); color:#a8d5b9; border:1px solid rgba(45,106,79,.5); }
 #btn-yes:hover { background:rgba(45,106,79,.36); }
+
+@media (max-width:420px) {
+  #actions { gap:8px; }
+  .action-btn { padding:14px 8px; gap:6px; font-size:.78rem; white-space:nowrap; }
+  #screen-game #game-header { gap:8px; }
+  #screen-game #game-title { font-size:.85rem; }
+}
 
 /* done state */
 #state-done { display:none; flex-direction:column; align-items:center; text-align:center; gap:14px; margin-top:20px; }
@@ -379,6 +352,16 @@ header {
 }
 #import-btn:hover { background:rgba(192,57,43,.26); }
 
+/* backup */
+#backup-row { display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:.7rem; }
+#backup-row span { opacity:.4; line-height:1.5; }
+#btn-backup {
+  flex-shrink:0; background:var(--panel); border:1px solid rgba(255,255,255,.1);
+  color:var(--paper); font-family:'Inter',sans-serif; font-size:.72rem; font-weight:500;
+  padding:6px 12px; border-radius:8px; cursor:pointer; transition:background .18s;
+}
+#btn-backup:hover { background:var(--panelb); }
+
 /* ── Imagem no card (frente) ── */
 #card-front-img {
   max-width: 100%;
@@ -451,6 +434,7 @@ header {
   display:none; position:absolute; top:calc(100% + 5px); left:0; right:0; z-index:100;
   background:#22223a; border:1px solid rgba(255,255,255,.12);
   border-radius:12px; padding:8px; box-shadow:0 8px 32px rgba(0,0,0,.4);
+  max-height:min(52vh,380px); overflow-y:auto; overscroll-behavior:contain;
 }
 #game-tag-dropdown.open { display:block; }
 
@@ -476,6 +460,7 @@ header {
   padding:7px 14px; border-radius:8px; cursor:pointer; transition:background .18s;
 }
 #game-back:hover { background:var(--panelb); }
+#game-sound { background:none; border:none; font-size:1rem; cursor:pointer; padding:4px 0; }
 #game-title { font-weight:600; font-size:.95rem; flex:1; }
 #game-score-display {
   font-size:.78rem; font-weight:600; opacity:.7;
@@ -493,7 +478,7 @@ header {
   min-height:140px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
 }
 #game-q-label { font-size:.62rem; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
-#game-q-text  { font-family:'Noto Sans JP',sans-serif; font-size:2rem; color:var(--ink); line-height:1.4; word-break:break-word; }
+#game-q-text  { font-family:'Noto Sans JP',sans-serif; font-size:2rem; color:var(--ink); line-height:1.4; }
 #game-q-img   { max-width:100%; max-height:100px; object-fit:contain; border-radius:8px; display:none; mix-blend-mode:multiply; }
 #game-q-img.visible { display:block; }
 
@@ -503,7 +488,7 @@ header {
   color:var(--paper); font-family:'Noto Sans JP',sans-serif;
   font-size:.88rem; padding:14px 12px; border-radius:12px;
   cursor:pointer; transition:background .18s,border-color .18s,transform .1s;
-  text-align:center; line-height:1.4; word-break:break-word;
+  text-align:center; line-height:1.4;
   user-select:none; -webkit-tap-highlight-color:transparent;
 }
 .game-opt:hover:not(.revealed) { background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.28); transform:translateY(-1px); }
@@ -523,7 +508,7 @@ header {
 .mem-card.matched .mem-inner  { transform:rotateY(180deg); }
 .mem-face { position:absolute; width:100%; height:100%; backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:10px; display:flex; align-items:center; justify-content:center; padding:6px; text-align:center; line-height:1.3; }
 .mem-back-face  { background:var(--panel); border:1px solid rgba(255,255,255,.1); font-size:1.4rem; }
-.mem-front-face { background:var(--paper); border:1px solid var(--border); transform:rotateY(180deg); font-family:'Noto Sans JP',sans-serif; font-size:.78rem; color:var(--ink); word-break:break-word; }
+.mem-front-face { background:var(--paper); border:1px solid var(--border); transform:rotateY(180deg); font-family:'Noto Sans JP',sans-serif; font-size:.78rem; color:var(--ink); }
 .mem-card.matched    .mem-front-face { background:rgba(45,106,79,.25); border-color:#2d6a4f; color:#a8d5b9; }
 .mem-card.wrong-flash .mem-front-face { background:rgba(192,57,43,.2); border-color:var(--torii); }
 
@@ -532,7 +517,7 @@ header {
 .bubble {
   position:absolute; border-radius:50%; display:flex; align-items:center; justify-content:center;
   text-align:center; cursor:pointer; font-family:'Noto Sans JP',sans-serif;
-  font-size:.82rem; line-height:1.3; padding:8px; word-break:break-word;
+  font-size:.82rem; line-height:1.3; padding:8px;
   user-select:none; -webkit-tap-highlight-color:transparent;
   border:2px solid rgba(255,255,255,.2); background:rgba(255,255,255,.07); color:var(--paper);
   animation:bubbleRise linear forwards;
@@ -545,6 +530,7 @@ header {
 
 #bubble-question { width:100%; background:var(--paper); border:1px solid var(--border); border-radius:16px; padding:22px 24px; text-align:center; box-shadow:0 8px 32px var(--shadow); margin-bottom:14px; }
 #bubble-q-label { font-size:.6rem; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+#bubble-q-label.answer { font-family:'Noto Sans JP',sans-serif; font-size:.95rem; letter-spacing:0; text-transform:none; color:var(--torii); }
 #bubble-q-text  { font-family:'Noto Sans JP',sans-serif; font-size:1.8rem; color:var(--ink); }
 #bubble-q-img   { max-width:100%; max-height:90px; object-fit:contain; border-radius:8px; display:none; mix-blend-mode:multiply; margin-bottom:8px; }
 #bubble-q-img.visible { display:block; }
@@ -563,19 +549,27 @@ header {
 }
 .game-restart-btn:hover { background:rgba(192,57,43,.3); }
 </style>
+<link rel="stylesheet" href="professor/estilo.css">
 </head>
 <body>
 
 <header>
   <div class="app-title">フラッシュカード <span>·</span> ウィリアム</div>
+  <div id="pf-lingua" role="group" aria-label="Idioma que estou estudando">
+    <button data-l="ja">日本語</button><button data-l="en">English</button>
+  </div>
   <div id="stats">
     <div class="stat"><div class="dot dot-no"></div><span id="stat-no">0 não sei</span></div>
     <div class="stat"><div class="dot dot-yes"></div><span id="stat-yes">0 já sei</span></div>
   </div>
 </header>
 
+<!-- ══ PROFESSOR (Hoje, Praticar, Progresso) ══ -->
+<main id="pf-tela"></main>
+
 <!-- ══ LIBRARY ══ -->
 <div id="screen-library">
+  <button id="pf-cobra" style="display:none;">🏮 <span>O treino de hoje ainda não saiu. Vamos?</span></button>
   <!-- GitHub Decks — lista suspensa -->
   <div id="github-decks-section" style="display:none;">
     <div id="github-decks-header">
@@ -595,12 +589,16 @@ header {
       <button id="btn-games-hub">🎮 Jogos</button>
       <label id="import-btn" for="file-input" title="Importar do computador / celular">
         📁 Importar
-        <input type="file" id="file-input" accept=".csv,.txt" multiple style="display:none">
+        <input type="file" id="file-input" accept=".csv,.txt,.json" multiple style="display:none">
       </label>
     </div>
   </div>
   <div id="folder-grid">
     <div class="empty-hint">Nenhuma pasta ainda — importe pelo GitHub ou pelo botão acima</div>
+  </div>
+  <div id="backup-row" style="display:none;">
+    <span>O progresso fica só neste aparelho. Para restaurar um backup, use Importar.</span>
+    <button id="btn-backup">💾 Salvar backup</button>
   </div>
 </div>
 
@@ -647,6 +645,7 @@ header {
   <div id="game-header">
     <button id="game-back">← Jogos</button>
     <span id="game-title">—</span>
+    <button id="game-sound" title="Som ao acertar ou errar">🔊</button>
     <span id="game-score-display">0 pts</span>
   </div>
   <div id="game-progress-wrap"><div id="game-progress-bar" style="width:0%"></div></div>
@@ -704,11 +703,17 @@ header {
     <div class="opt-toggle" id="opt-type" title="Modo digitação">
       <span class="opt-icon">⌨️</span> Digitar
     </div>
+    <div class="opt-toggle" id="opt-speak" title="Responder falando, com correção da pronúncia">
+      <span class="opt-icon">🎤</span> Falar
+    </div>
     <div class="opt-toggle" id="opt-srs" title="Repetição espaçada">
       <span class="opt-icon">🧠</span> SRS
     </div>
     <div class="opt-toggle" id="opt-sound" title="Pronunciar resposta">
       <span class="opt-icon">🔊</span> Som
+    </div>
+    <div class="opt-toggle" id="opt-invert" title="Pergunta em português, resposta em japonês">
+      <span class="opt-icon">🔁</span> Inverter
     </div>
   </div>
 
@@ -730,7 +735,7 @@ header {
   <div id="card-scene">
     <div id="card-inner">
       <div class="card-face card-front">
-        <div class="card-label">Frente</div>
+        <div class="card-label" id="front-label">Frente</div>
         <img id="card-front-img" src="" alt="" />
         <div class="card-text" id="front-text">—</div>
         <div class="card-hint" id="card-hint">clique para revelar · espaço</div>
@@ -738,6 +743,7 @@ header {
       <div class="card-face card-back">
         <div class="card-label">Verso</div>
         <div class="card-text" id="back-text">—</div>
+        <div class="card-hint" id="back-tag"></div>
       </div>
     </div>
   </div>
@@ -749,6 +755,9 @@ header {
     <div id="type-answer-reveal"></div>
     <button id="btn-type-check">Confirmar · Enter</button>
   </div>
+
+  <!-- fala: mostrada no lugar dos botões no modo Falar -->
+  <div id="fala-area"></div>
 
   <div id="actions">
     <button class="action-btn" id="btn-no"><span class="icon">✗</span>Não sei</button>
@@ -778,7 +787,7 @@ header {
 
   <div id="state-done">
     <div class="big">🎌</div>
-    <h2>Pasta concluída!</h2>
+    <h2 id="done-title">Pasta concluída!</h2>
     <p id="done-summary">—</p>
     <div id="stats-panel">
       <div class="stats-history" id="stats-history"></div>
@@ -791,19 +800,70 @@ header {
 
 <script>
 const GITHUB_OWNER = 'wodasouto';
-const GITHUB_REPO = 'FlashcardAPP';
+const GITHUB_REPO = /flashcardapp-dev/i.test(location.pathname) ? 'FlashcardAPP-dev' : 'FlashcardAPP';   // cada site lê os baralhos do próprio repositório
 const GITHUB_DECKS_PATH = 'Decks';
-
-// Detecta se é iOS
-const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
 
 // ══════════════════════════════════════
 //  STORAGE
 // ══════════════════════════════════════
-let folders = JSON.parse(localStorage.getItem('fc_folders') || '[]');
-let opts = { shuffle: true, type: false, srs: false, sound: true };
+function load(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) || fallback; } catch (e) { return fallback; }
+}
+let folders = load('fc_folders', []);
+folders.forEach(f => { f.cards = cleanCards(f.cards || []); });
+let opts = { shuffle: true, type: false, srs: false, sound: true, invert: false, speak: false, ...load('fc_opts', {}) };
 
-function save() { localStorage.setItem('fc_folders', JSON.stringify(folders)); }
+let storeWarned = false;
+function store(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); }
+  catch (e) {   // armazenamento cheio ou bloqueado: avisa uma vez e segue
+    if (!storeWarned) { storeWarned = true; avisar('⚠️ O navegador não deixou salvar. O progresso desta sessão vai se perder ao fechar.'); }
+  }
+}
+function save() { store('fc_folders', folders); }
+function saveOpts() { store('fc_opts', opts); }
+
+// ══════════════════════════════════════
+//  LEITURA DO CSV
+// ══════════════════════════════════════
+// frente;verso;tag;imagem — um cartão por linha, # = comentário
+function parseDeck(text) {
+  return cleanCards(text.split(/\r?\n/).filter(l => l.trim() && !l.startsWith('#')).map(l => {
+    const p = l.split(';').map(s => s.trim());
+    return p.length < 2 ? null : { front: p[0], back: p[1], tag: p[2] || '', img: p[3] || '' };
+  }).filter(Boolean));
+}
+
+// Vale para cartões novos e já salvos: "\n" ou "\" vira quebra de linha,
+// e a linha de cabeçalho (hiragana;romaji;…) não entra como cartão
+function cleanCards(cards) {
+  const br = s => (s || '').split(/\s*\\n?\s*/).join('\n').trim();
+  const out = cards.map(c => ({ ...c, front: br(c.front), back: br(c.back) })).filter(c => c.front && c.back);
+  const h = out[0];
+  if (h && /^(frente|front|pergunta|palavra|hiragana|katakana)$/i.test(h.front)
+        && /^(verso|back|resposta|romaji|tradu[cç][aã]o|significado)$/i.test(h.back)) out.shift();
+  return out;
+}
+
+// ── Idioma: baralho en_*.csv é de inglês; o resto, japonês ──
+const deckLang = name => /^en[_-]/i.test(name) ? 'en' : 'ja';
+const deckTitle = name => name.replace(/^en[_-]/i, '');
+const folderLang = f => f.lang || deckLang(f.name);
+const curLang = () => window.Prof ? Prof.lang() : 'ja';
+
+// Página hospedada fora do GitHub não tem alert/confirm: usa o diálogo do próprio app
+const avisar = t => window.Prof ? Prof.perguntar('Aviso', esc(t)) : alert(t);
+const confirmar = (titulo, t, sim) => window.Prof ? Prof.perguntar(titulo, esc(t), [['Cancelar', false], [sim, true]]) : Promise.resolve(confirm(titulo + '\n\n' + t));
+
+// ── Toque x rolagem no celular: só conta como toque se o dedo não andou ──
+let _touchX = 0, _touchY = 0;
+document.addEventListener('touchstart', e => {
+  _touchX = e.touches[0].clientX; _touchY = e.touches[0].clientY;
+}, { passive: true });
+function wasTap(e) {
+  const t = e.changedTouches[0];
+  return Math.abs(t.clientX - _touchX) < 10 && Math.abs(t.clientY - _touchY) < 10;
+}
 
 // ══════════════════════════════════════
 //  GITHUB DECKS
@@ -814,102 +874,88 @@ async function loadGitHubDecks() {
   const loading = document.getElementById('github-loading');
   const error = document.getElementById('github-error');
 
+  // Toggle dropdown abrir/fechar — compatível com iOS Safari
+  // (fica antes do fetch: se o GitHub falhar, ainda dá para abrir e ver o aviso)
+  const header = document.getElementById('github-decks-header');
+  const body   = document.getElementById('github-decks-body');
+  const arrow  = document.getElementById('github-arrow');
+
+  function toggleGithubDropdown(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    const isOpen = body.classList.toggle('open');
+    arrow.classList.toggle('open', isOpen);
+  }
+  header.addEventListener('click', toggleGithubDropdown);
+  header.addEventListener('touchend', e => { if (wasTap(e)) toggleGithubDropdown(e); }, { passive: false });
+
+  // Impede que toques dentro do body fechem/abram o dropdown
+  body.addEventListener('touchend', e => e.stopPropagation(), { passive: true });
+  body.addEventListener('click', e => e.stopPropagation());
+  section.style.display = 'block';
+
+  let csvFiles;
   try {
     const url = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${GITHUB_DECKS_PATH}`;
     const response = await fetch(url);
-    
     if (!response.ok) throw new Error('Pasta Decks não encontrada');
-    
     const files = await response.json();
-    const csvFiles = files.filter(f => f.name.endsWith('.csv') && f.type === 'file');
-    
-    if (csvFiles.length === 0) {
-      loading.style.display = 'none';
-      list.innerHTML = '<div style="grid-column:1/-1; font-size:.7rem; opacity:.4; text-align:center; padding:12px;">Nenhum deck encontrado</div>';
-      section.style.display = 'block';
-      return;
-    }
-
-    section.style.display = 'block';
-    list.innerHTML = '';
-    loading.style.display = 'none';
-    error.style.display = 'none';
-
-    // Toggle dropdown abrir/fechar — compatível com iOS Safari
-    const header = document.getElementById('github-decks-header');
-    const body   = document.getElementById('github-decks-body');
-    const arrow  = document.getElementById('github-arrow');
-
-    function toggleGithubDropdown(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      const isOpen = body.classList.contains('open');
-      if (isOpen) {
-        body.classList.remove('open');
-        arrow.classList.remove('open');
-      } else {
-        body.classList.add('open');
-        arrow.classList.add('open');
-      }
-    }
-    header.addEventListener('click', toggleGithubDropdown);
-
-    // ── Helper: distinguir tap de scroll no iOS ──────────────────
-    let _touchStartY = 0, _touchStartX = 0;
-    document.addEventListener('touchstart', e => {
-      _touchStartY = e.touches[0].clientY;
-      _touchStartX = e.touches[0].clientX;
-    }, { passive: true });
-    function wasTap(e) {
-      const dy = Math.abs(e.changedTouches[0].clientY - _touchStartY);
-      const dx = Math.abs(e.changedTouches[0].clientX - _touchStartX);
-      return dy < 10 && dx < 10;
-    }
-    // ─────────────────────────────────────────────────────────────
-    header.addEventListener('touchend', toggleGithubDropdown, { passive: false });
-
-    // Impede que toques dentro do body fechem/abram o dropdown
-    body.addEventListener('touchend', e => e.stopPropagation(), { passive: true });
-    body.addEventListener('click', e => e.stopPropagation());
-
-    csvFiles.forEach(file => {
-      const card = document.createElement('div');
-      card.className = 'github-deck-card';
-      card.innerHTML = `
-        <span class="deck-icon">📚</span>
-        <span class="deck-name">${esc(file.name.replace('.csv', ''))}</span>
-        <span class="deck-meta">importar ↓</span>
-      `;
-      card.addEventListener('click', e => { e.stopPropagation(); loadDeckFromGitHub(file.download_url, file.name, card); });
-      card.addEventListener('touchend', e => { if (!wasTap(e)) return; if (!wasTap(e)) return; e.preventDefault(); e.stopPropagation(); loadDeckFromGitHub(file.download_url, file.name, card); }, { passive: false });
-      list.appendChild(card);
-    });
+    csvFiles = files.filter(f => f.name.endsWith('.csv') && f.type === 'file')
+                    .map(f => ({ name: f.name, download_url: f.download_url }));
+    store('fc_cloud', csvFiles);
   } catch (err) {
-    console.error('Erro ao carregar decks do GitHub:', err);
-    loading.style.display = 'none';
-    error.style.display = 'block';
-    error.textContent = '⚠️ Erro ao carregar decks';
-    section.style.display = 'block';
+    // sem internet, limite da API ou app hospedado fora do GitHub: última lista que funcionou, ou a que veio com o app
+    console.warn('Lista do GitHub indisponível:', err.message);
+    csvFiles = load('fc_cloud', null) || await fetch('Decks/lista.json').then(r => r.ok ? r.json() : null).then(l => l && l.map(n => ({ name: n, download_url: 'Decks/' + n }))).catch(() => null);
   }
+  loading.style.display = 'none';
+
+  if (!csvFiles) {
+    error.style.display = 'block';
+    error.textContent = '⚠️ Não consegui carregar os decks. Confira a internet e recarregue a página.';
+    return;
+  }
+  if (csvFiles.length === 0) {
+    list.innerHTML = '<div style="font-size:.7rem; opacity:.4; text-align:center; padding:12px;">Nenhum deck encontrado</div>';
+    return;
+  }
+
+  csvFiles.forEach(file => {
+    const card = document.createElement('div');
+    card.className = 'github-deck-card';
+    card.dataset.deck = file.name.replace('.csv', '');
+    card.innerHTML = `
+      <span class="deck-icon">📚</span>
+      <span class="deck-name">${esc(deckTitle(card.dataset.deck))}</span>
+      <span class="deck-meta"></span>
+    `;
+    card.addEventListener('click', e => { e.stopPropagation(); loadDeckFromGitHub(file.download_url, file.name, card); });
+    card.addEventListener('touchend', e => { if (!wasTap(e)) return; e.preventDefault(); e.stopPropagation(); loadDeckFromGitHub(file.download_url, file.name, card); }, { passive: false });
+    list.appendChild(card);
+  });
+  updateCloudStatus();
+}
+
+// Mostra na lista da nuvem quais decks já estão nas pastas
+function updateCloudStatus() {
+  document.querySelectorAll('.github-deck-card').forEach(c => {
+    c.style.display = deckLang(c.dataset.deck) === curLang() ? '' : 'none';
+    c.querySelector('.deck-meta').textContent = folders.some(f => f.name === c.dataset.deck) ? '✓ atualizar ↻' : 'importar ↓';
+  });
 }
 
 async function loadDeckFromGitHub(url, filename, card) {
   try {
     card.classList.add('loading');
 
-    const response = await fetch(url);
+    let response = await fetch(url).catch(() => null);
+    if (!response || !response.ok) response = await fetch('Decks/' + filename);   // cópia que veio com o app
     if (!response.ok) throw new Error('Erro ao baixar deck');
     
-    const text = await response.text();
-    const lines = text.split(/\r?\n/).filter(l => l.trim() && !l.startsWith('#'));
-    const cards = lines.map(l => {
-      const parts = l.split(';');
-      if (parts.length < 2) return null;
-      return { front: parts[0].trim(), back: parts[1].trim(), tag: parts[2] ? parts[2].trim() : '', img: parts[3] ? parts[3].trim() : '' };
-    }).filter(Boolean);
+    const cards = parseDeck(await response.text());
 
     if (!cards.length) {
-      alert(`${filename}: nenhum cartão encontrado.`);
+      avisar(`${filename}: nenhum cartão encontrado.`);
       card.classList.remove('loading');
       return;
     }
@@ -919,7 +965,7 @@ async function loadDeckFromGitHub(url, filename, card) {
     // Verifica se já existe pasta com esse nome
     const existingIdx = folders.findIndex(f => f.name === name);
     if (existingIdx >= 0) {
-      const update = confirm(`A pasta "${name}" já existe.\n\nOK → Atualizar cartões (progresso SRS preservado)\nCancelar → Não fazer nada`);
+      const update = await confirmar('Atualizar baralho?', `A pasta "${deckTitle(name)}" já existe. Os cartões serão trocados pelos novos e o seu progresso fica.`, 'Atualizar');
       if (!update) { card.classList.remove('loading'); return; }
       folders[existingIdx].cards = cards;
       save(); renderLibrary();
@@ -927,13 +973,13 @@ async function loadDeckFromGitHub(url, filename, card) {
       return;
     }
 
-    folders.push({ id: Date.now(), name, cards, srs: {}, history: [] });
+    folders.push({ id: Date.now(), name, cards, srs: {}, history: [], lang: deckLang(name) });
     save();
     renderLibrary();
     card.classList.remove('loading');
   } catch (err) {
     console.error('Erro ao carregar deck:', err);
-    alert('Erro ao carregar deck do GitHub');
+    avisar('Não consegui baixar o baralho. Confira a internet e tente de novo.');
     card.classList.remove('loading');
   }
 }
@@ -951,9 +997,12 @@ function srsRecord(folderIdx, cardIdx) {
   return f.srs[key];
 }
 
+// O SRS conta por dia: o que vence hoje já aparece desde cedo
+function endOfToday() { return new Date().setHours(23, 59, 59, 999); }
+
 function srsDueCards(folderIdx) {
   const f = folders[folderIdx];
-  const now = Date.now();
+  const now = endOfToday();
   return f.cards.map((_, i) => i).filter(i => {
     const key = f.cards[i].front.trim();
     const r = f.srs && f.srs[key] ? f.srs[key] : SRS_DEFAULT;
@@ -963,6 +1012,8 @@ function srsDueCards(folderIdx) {
 
 function srsUpdate(folderIdx, cardIdx, knew) {
   const r = srsRecord(folderIdx, cardIdx);
+  // Acertar de novo antes do dia marcado (ex.: "Revisar já sei") não estica o intervalo
+  if (knew && r.due > endOfToday()) return;
   if (knew) {
     r.ease = Math.max(1.3, r.ease + 0.1);
     r.interval = Math.round(r.interval * r.ease);
@@ -974,8 +1025,13 @@ function srsUpdate(folderIdx, cardIdx, knew) {
   save();
 }
 
-function srsDueCount(folderIdx) {
-  return srsDueCards(folderIdx).length;
+// Resumo para a biblioteca: vazio se a pasta nunca foi estudada com SRS
+function srsSummary(folderIdx) {
+  const f = folders[folderIdx], now = endOfToday();
+  let due = 0, fresh = 0;
+  f.cards.forEach(c => { const r = f.srs && f.srs[c.front.trim()]; if (!r) fresh++; else if (r.due <= now) due++; });
+  if (fresh === f.cards.length) return '';
+  return [due && `${due} p/ revisar`, fresh && `${fresh} novo${fresh > 1 ? 's' : ''}`].filter(Boolean).join(' · ') || 'SRS em dia ✓';
 }
 
 // ══════════════════════════════════════
@@ -984,22 +1040,25 @@ function srsDueCount(folderIdx) {
 function renderLibrary() {
   const grid = document.getElementById('folder-grid');
   grid.innerHTML = '';
-  if (folders.length === 0) {
-    grid.innerHTML = '<div class="empty-hint">Nenhuma pasta ainda — importe um CSV para começar</div>';
+  updateCloudStatus();
+  document.getElementById('backup-row').style.display = folders.length ? 'flex' : 'none';
+  if (!folders.some(f => folderLang(f) === curLang())) {
+    grid.innerHTML = '<div class="empty-hint">Nenhuma pasta ainda. Importe um baralho da nuvem ou um CSV para começar.</div>';
     return;
   }
   folders.forEach((f, i) => {
-    const due = srsDueCount(i);
+    if (folderLang(f) !== curLang()) return;
+    const srsTxt = srsSummary(i);
     const lastSessions = (f.history || []).slice(-3).reverse();
     const streakTxt = lastSessions.map(s => `${s.pct}%`).join(' · ');
     const card = document.createElement('div');
     card.className = 'folder-card';
     card.innerHTML = `
       <div class="folder-icon">📁</div>
-      <div class="folder-title">${esc(f.name)}</div>
-      <div class="folder-meta">${f.cards.length} cartão${f.cards.length!==1?'ões':''}</div>
+      <div class="folder-title">${esc(deckTitle(f.name))}</div>
+      <div class="folder-meta">${f.cards.length} ${f.cards.length!==1?'cartões':'cartão'}</div>
       ${streakTxt ? `<div class="folder-streak">📈 ${streakTxt}</div>` : ''}
-      ${due > 0 ? `<div class="srs-due">${due} p/ revisar</div>` : ''}
+      ${srsTxt ? `<div class="srs-due">🧠 ${srsTxt}</div>` : ''}
       <button class="folder-del" data-i="${i}" title="Excluir">✕</button>
     `;
     card.addEventListener('click', e => { if (!e.target.classList.contains('folder-del')) openFolder(i); });
@@ -1009,17 +1068,22 @@ function renderLibrary() {
     }, { passive: false });
     card.querySelector('.folder-del').addEventListener('click', e => {
       e.stopPropagation();
-      if (confirm(`Excluir "${f.name}"?`)) { folders.splice(i,1); save(); renderLibrary(); }
+      excluirPasta(f);
     });
     card.querySelector('.folder-del').addEventListener('touchend', e => { if (!wasTap(e)) return;
       e.preventDefault(); e.stopPropagation();
-      if (confirm(`Excluir "${f.name}"?`)) { folders.splice(i,1); save(); renderLibrary(); }
+      excluirPasta(f);
     }, { passive: false });
     grid.appendChild(card);
   });
 }
 
-function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+async function excluirPasta(f) {
+  if (!await confirmar('Excluir baralho?', `"${deckTitle(f.name)}" e o progresso dele saem deste aparelho.`, 'Excluir')) return;
+  const i = folders.indexOf(f); if (i >= 0) { folders.splice(i, 1); save(); renderLibrary(); }
+}
+
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
 // ── Import ──
 const fileInput = document.getElementById('file-input');
@@ -1029,27 +1093,52 @@ function handleFiles(files) {
   if (!files.length) return;
   files.forEach((file, fi) => {
     const reader = new FileReader();
-    reader.onload = ev => {
-      const lines = ev.target.result.split(/\r?\n/).filter(l=>l.trim()&&!l.startsWith('#'));
-      const cards = lines.map(l => {
-        const parts = l.split(';'); if (parts.length < 2) return null;
-        return { front: parts[0].trim(), back: parts[1].trim(), tag: parts[2] ? parts[2].trim() : '', img: parts[3] ? parts[3].trim() : '' };
-      }).filter(Boolean);
-      if (!cards.length) { alert(`${file.name}: nenhum cartão encontrado.`); return; }
+    reader.onload = async ev => {
+      if (/\.json$/i.test(file.name)) { restoreBackup(ev.target.result); return; }
+      const cards = parseDeck(ev.target.result);
+      if (!cards.length) { avisar(`${file.name}: nenhum cartão encontrado.`); return; }
       const name = file.name.replace(/\.[^.]+$/,'');
       // verifica duplicata
       const existingIdx = folders.findIndex(f => f.name === name);
       if (existingIdx >= 0) {
-        const update = confirm(`A pasta "${name}" já existe.\n\nOK → Atualizar cartões (progresso SRS preservado)\nCancelar → Não fazer nada`);
+        const update = await confirmar('Atualizar baralho?', `A pasta "${deckTitle(name)}" já existe. Os cartões serão trocados pelos novos e o seu progresso fica.`, 'Atualizar');
         if (!update) return;
         folders[existingIdx].cards = cards;
         save(); renderLibrary(); return;
       }
-      folders.push({ id: Date.now()+fi, name, cards, srs:{}, history:[] });
+      folders.push({ id: Date.now()+fi, name, cards, srs:{}, history:[], lang: curLang() });
       save(); renderLibrary();
     };
     reader.readAsText(file,'UTF-8');
   });
+}
+
+// ── Backup: pastas + progresso num arquivo .json ──
+document.getElementById('btn-backup').addEventListener('click', () => {
+  const a = document.createElement('a');
+  const d = new Date(), dia = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-');
+  const prof = JSON.parse(JSON.stringify(Memoria.S)); delete prof.cfg.chave;   // a chave da IA nunca sai do aparelho
+  const nome = `flashcards-backup-${dia}.json`, blob = new Blob([JSON.stringify({ app: 'flashcards', date: d.toISOString(), folders, prof })], { type: 'application/json' });
+  if (window.ProfNuvem && ProfNuvem.baixar(nome, blob)) return;
+  a.href = URL.createObjectURL(blob);
+  a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+});
+
+async function restoreBackup(text) {
+  let data = null;
+  try { data = JSON.parse(text); } catch (e) {}
+  const list = (data && Array.isArray(data.folders) ? data.folders : []).filter(f => f && typeof f.name === 'string' && Array.isArray(f.cards));
+  if (!list.length && !(data && data.prof)) { avisar('Este arquivo não é um backup do app.'); return; }
+  if (!await confirmar('Restaurar backup?', `${[list.length ? `${list.length} ${list.length === 1 ? 'pasta' : 'pastas'}` : '', data.prof ? 'o progresso com o professor' : ''].filter(Boolean).join(' e ')}.${list.length ? ' Pastas com o mesmo nome voltam ao que eram no backup; as outras ficam como estão.' : ''}${data.prof ? ' O progresso atual com o professor é trocado pelo do backup.' : ''}`, 'Restaurar')) return;
+  if (data.prof) { const chave = Memoria.S.cfg.chave; if (Memoria.trocar(data.prof) && chave) { Memoria.S.cfg.chave = chave; Memoria.salvar(); } }
+  list.forEach(f => {
+    f.cards = cleanCards(f.cards);
+    const i = folders.findIndex(x => x.name === f.name);
+    if (i >= 0) folders[i] = f; else folders.push(f);
+  });
+  save(); renderLibrary();
 }
 
 // ══════════════════════════════════════
@@ -1065,21 +1154,27 @@ function openFolder(idx) {
   activeFolderIdx = idx;
   deck = folders[idx].cards;
   activeTags = new Set();
-  document.getElementById('study-folder-name').textContent = folders[idx].name;
+  document.getElementById('study-folder-name').textContent = deckTitle(folders[idx].name);
   document.getElementById('screen-library').style.display = 'none';
   document.getElementById('screen-study').classList.add('visible');
+  window.scrollTo(0, 0);
   syncOptButtons();
   buildTagFilter();
   startRound(getFilteredIndices());
+}
+
+// Filtrar só faz sentido se as tags agrupam cartões (no hiragana com imagens cada cartão tem a sua)
+function hasUsefulTags(cards) {
+  const tags = cards.map(c => c.tag).filter(Boolean);
+  return tags.length > 0 && new Set(tags).size < tags.length;
 }
 
 function buildTagFilter() {
   const tags = [...new Set(deck.map(c => c.tag).filter(Boolean))];
   const row   = document.getElementById('tag-filter-row');
   const dd    = document.getElementById('tag-dropdown');
-  const trig  = document.getElementById('tag-trigger');
 
-  if (tags.length === 0) { row.style.display = 'none'; return; }
+  if (!hasUsefulTags(deck)) { row.style.display = 'none'; return; }
   row.style.display = 'block';
   dd.innerHTML = '';
 
@@ -1089,7 +1184,7 @@ function buildTagFilter() {
   allOpt.dataset.tag = '__all__';
   allOpt.innerHTML = `<span class="t-check"></span><span class="t-name">Todas as tags</span><span class="t-count">${deck.length}</span>`;
   allOpt.addEventListener('click', e => { e.stopPropagation(); toggleTag('__all__'); });
-  allOpt.addEventListener('touchend', e => { e.preventDefault(); e.stopPropagation(); toggleTag('__all__'); }, { passive: false });
+  allOpt.addEventListener('touchend', e => { if (!wasTap(e)) return; e.preventDefault(); e.stopPropagation(); toggleTag('__all__'); }, { passive: false });
   dd.appendChild(allOpt);
 
   tags.forEach(tag => {
@@ -1099,37 +1194,34 @@ function buildTagFilter() {
     opt.dataset.tag = tag;
     opt.innerHTML = `<span class="t-check"></span><span class="t-name">${esc(tag)}</span><span class="t-count">${count}</span>`;
     opt.addEventListener('click', e => { e.stopPropagation(); toggleTag(tag); });
-    opt.addEventListener('touchend', e => { e.preventDefault(); e.stopPropagation(); toggleTag(tag); }, { passive: false });
+    opt.addEventListener('touchend', e => { if (!wasTap(e)) return; e.preventDefault(); e.stopPropagation(); toggleTag(tag); }, { passive: false });
     dd.appendChild(opt);
   });
 
-  // Toggle dropdown — compatível com iOS Safari
+  updateTagPreview();
+}
+
+// Abrir/fechar o filtro — compatível com iOS Safari. Registrado uma vez só: quando era a cada
+// pasta aberta, na 2ª visita dois cliques se anulavam e o filtro não abria.
+(function () {
+  const dd   = document.getElementById('tag-dropdown');
+  const trig = document.getElementById('tag-trigger');
   function toggleTagDropdown(e) {
     e.preventDefault();
     e.stopPropagation();
-    const isOpen = dd.classList.contains('open');
-    if (isOpen) {
-      trig.classList.remove('open');
-      dd.classList.remove('open');
-    } else {
-      trig.classList.add('open');
-      dd.classList.add('open');
-    }
+    trig.classList.toggle('open', dd.classList.toggle('open'));
   }
-  trig.addEventListener('click', toggleTagDropdown);
-  trig.addEventListener('touchend', toggleTagDropdown, { passive: false });
-
   function closeTagDropdown() {
     trig.classList.remove('open');
     dd.classList.remove('open');
   }
+  trig.addEventListener('click', toggleTagDropdown);
+  trig.addEventListener('touchend', e => { if (wasTap(e)) toggleTagDropdown(e); }, { passive: false });
   document.addEventListener('click', closeTagDropdown);
   document.addEventListener('touchend', closeTagDropdown, { passive: true });
   dd.addEventListener('click', e => e.stopPropagation());
   dd.addEventListener('touchend', e => e.stopPropagation(), { passive: true });
-
-  updateTagPreview();
-}
+})();
 
 function toggleTag(tag) {
   if (tag === '__all__') {
@@ -1157,17 +1249,14 @@ function updateTagPreview() {
   }
 }
 
-function getFilteredIndices() {
+function getFilteredIndices(ignoreSrs) {
   let base;
   if (activeTags.size === 0) {
     base = deck.map((_,i) => i);
   } else {
     base = deck.map((c,i) => activeTags.has(c.tag) ? i : -1).filter(i => i >= 0);
   }
-  if (opts.srs) {
-    const due = srsDueCards(activeFolderIdx).filter(i => base.includes(i));
-    return due.length > 0 ? due : base;
-  }
+  if (opts.srs && !ignoreSrs) return srsDueCards(activeFolderIdx).filter(i => base.includes(i));
   return base;
 }
 
@@ -1185,20 +1274,44 @@ document.getElementById('btn-back').addEventListener('click', () => {
 // ══════════════════════════════════════
 //  OPTIONS
 // ══════════════════════════════════════
+const OPT_KEYS = ['shuffle','type','speak','srs','sound','invert'];
+
 function syncOptButtons() {
-  ['shuffle','type','srs','sound'].forEach(k => {
+  OPT_KEYS.forEach(k => {
     document.getElementById('opt-'+k).classList.toggle('active', opts[k]);
   });
   document.getElementById('card-hint').textContent =
-    opts.type ? 'leia a frente e pense na resposta' : 'clique para revelar · espaço';
+    opts.speak ? (opts.invert ? 'diga a resposta em voz alta' : 'leia em voz alta')
+    : opts.type ? 'leia a frente e pense na resposta'
+    : matchMedia('(pointer: coarse)').matches ? 'toque para revelar' : 'clique para revelar · espaço';
 }
 
-['shuffle','type','srs','sound'].forEach(k => {
+OPT_KEYS.forEach(k => {
   document.getElementById('opt-'+k).addEventListener('click', () => {
     opts[k] = !opts[k];
+    if (opts[k] && k === 'speak') opts.type = false;      // digitar e falar não se misturam
+    if (opts[k] && k === 'type') opts.speak = false;
+    saveOpts();
     syncOptButtons();
+    applyOption(k);
   });
 });
+
+// A opção vale já no cartão atual, sem zerar a rodada (só o SRS recomeça, porque muda a lista)
+function applyOption(k) {
+  const done = document.getElementById('state-done').classList.contains('visible');
+  if (done && !srsIdle) return;
+  if (k === 'srs') { startRound(getFilteredIndices()); updateTagPreview(); return; }
+  if (srsIdle) return;
+  if (k === 'sound') { syncSpeakBtn(); return; }
+  if (k === 'shuffle') {
+    const rest = queue.splice(cursor + 1);
+    queue.push(...(opts.shuffle ? shuffle(rest) : rest.sort((a, b) => a - b)));
+    return;
+  }
+  if (typeChecked) cursor++;   // já respondeu este: segue para o próximo
+  showCard();
+}
 
 // ══════════════════════════════════════
 //  ROUND
@@ -1210,7 +1323,24 @@ function startRound(indices) {
   document.getElementById('state-done').classList.remove('visible');
   showStudyWidgets(true);
   updateQuickReview();
+  srsIdle = opts.srs && queue.length === 0;
+  if (srsIdle) { showNothingDue(); return; }
   showCard();
+}
+
+// SRS ligado e nada vencido: avisa em vez de repetir a pasta inteira
+let srsIdle = false;
+function showNothingDue() {
+  const srs  = folders[activeFolderIdx].srs;
+  const next = Math.min(...getFilteredIndices(true).map(i => srs[deck[i].front.trim()].due));
+  const dias = Math.max(1, Math.ceil((next - endOfToday()) / 86400000));
+  showStudyWidgets(false);
+  document.getElementById('done-title').textContent = 'Nada para revisar hoje';
+  document.getElementById('done-summary').textContent = `SRS em dia. Próxima revisão ${dias === 1 ? 'amanhã' : `em ${dias} dias`}.`;
+  document.getElementById('stats-history').innerHTML = '';
+  document.getElementById('btn-restart').textContent = 'Estudar mesmo assim';
+  document.getElementById('btn-retry-no').style.display = 'none';
+  document.getElementById('state-done').classList.add('visible');
 }
 
 function showStudyWidgets(on) {
@@ -1218,48 +1348,92 @@ function showStudyWidgets(on) {
   document.getElementById('actions').style.display     = on ? '' : 'none';
   document.getElementById('deck-bar').style.display    = on ? '' : 'none';
   document.getElementById('type-area').classList.toggle('visible', false);
+  CartaoFala.fechar();
   if (!on) document.getElementById('quick-review-bar').classList.remove('visible');
+  if (!on) document.getElementById('btn-speak-front').style.display = 'none';
+}
+
+// ── Pergunta e resposta do cartão, conforme a opção "Inverter" ──
+const JP = /[\u3005\u3040-\u30ff\u4e00-\u9fff]/;
+// Trechos em japonês do verso: "três (三) — さん 3" → 三, さん 3
+function jpParts(text) { return text.split(/[—–\n()]/).map(p => p.trim()).filter(p => JP.test(p)); }
+
+// Normal: frente → verso. Invertido: "três (三) — さん 3" pergunta "três" e responde "san / 三 · さん 3"
+function faces(card) {
+  if (!opts.invert) return { q: card.front, a: card.back };
+  const pt = card.back.split(/\s*[—–\n]\s*/)
+    .map(p => p.replace(/\s*\([^)]*\)/g, m => JP.test(m) ? '' : m))
+    .filter(p => p && !JP.test(p)).join(' — ');
+  if (!pt) return { q: card.back, a: card.front };
+  return { q: pt, a: [card.front, jpParts(card.back).join(' · ')].filter(Boolean).join('\n') };
+}
+
+// Diminui a fonte até o texto caber na caixa
+function shrinkToFit(box, el = box) {
+  let size = parseFloat(getComputedStyle(el).fontSize) / 16;
+  while (size > .5 && box.scrollHeight > box.clientHeight) { size -= .05; el.style.fontSize = size + 'rem'; }
+}
+
+// Fonte conforme a linha mais longa
+function setCardText(id, text) {
+  const el  = document.getElementById(id);
+  const len = Math.max(...text.split('\n').map(l => l.length));
+  el.textContent = text;
+  el.style.fontSize = len <= 3 ? '3.2rem' : len <= 6 ? '2.6rem' : len <= 12 ? '2rem' : len <= 24 ? '1.7rem' : '1.3rem';
+  shrinkToFit(el.parentElement, el);
+}
+
+const localImg = src => src.replace(/^https:\/\/raw\.githubusercontent\.com\/wodasouto\/FlashcardAPP\/main\//, '');
+// Só mostra a imagem depois de carregada (antes ficava a do cartão anterior); se falhar, onFail mostra o texto
+function setImg(img, src, onFail) {
+  img.classList.toggle('visible', !!src);
+  if (!src) { img.removeAttribute('src'); return; }
+  const local = localImg(src);
+  img.style.opacity = 0;
+  img.onload  = () => { img.style.opacity = 1; };
+  img.onerror = () => { if (img.getAttribute('src') === local && local !== src) { img.src = src; return; } img.classList.remove('visible'); onFail(); };
+  img.src = local;
 }
 
 function showCard() {
   if (cursor >= queue.length) { endRound(); return; }
   const card = deck[queue[cursor]];
-  document.getElementById('front-text').textContent = card.front;
-  document.getElementById('back-text').textContent  = card.back;
+  const { q, a } = faces(card);
   flipped = false; typeChecked = false;
-  document.getElementById('card-inner').classList.remove('flipped');
+  // Volta para a frente sem animar: animando, a resposta do próximo cartão aparecia por um instante
+  const inner = document.getElementById('card-inner');
+  inner.style.transition = 'none';
+  inner.classList.remove('flipped');
+  void inner.offsetWidth;
+  inner.style.transition = '';
 
-  // Imagem na frente do card
-  const cardImg = document.getElementById('card-front-img');
+  // Imagem na frente do card (no modo invertido ela entregaria a resposta)
+  const img = opts.invert ? '' : card.img;
   const cardFront = document.querySelector('.card-front');
-  if (card.img) {
-    cardImg.src = card.img;
-    cardImg.classList.add('visible');
-    cardFront.classList.add('has-img');
-  } else {
-    cardImg.src = '';
-    cardImg.classList.remove('visible');
-    cardFront.classList.remove('has-img');
-  }
+  cardFront.classList.toggle('has-img', !!img);
+  setImg(document.getElementById('card-front-img'), img, () => cardFront.classList.remove('has-img'));
+  const next = deck[queue[cursor + 1]];
+  if (next && next.img) new Image().src = localImg(next.img);   // já deixa a próxima carregada
 
-  // Fonte dinâmica
-  const len  = card.front.length;
-  const size = len <= 3 ? '3.2rem' : len <= 6 ? '2.6rem' : len <= 12 ? '2rem' : len <= 24 ? '1.7rem' : '1.3rem';
-  document.getElementById('front-text').style.fontSize = size;
-  document.getElementById('back-text').style.fontSize  = card.back.length <= 12 ? '1.9rem' : '1.7rem';
+  document.getElementById('front-label').textContent = opts.invert && card.tag ? `Frente · ${card.tag}` : 'Frente';
+  document.getElementById('back-tag').textContent = card.tag;
+  setCardText('front-text', q);
+  setCardText('back-text', a);
+  document.getElementById('btn-speak-front').classList.remove('speaking');
+  syncSpeakBtn();
 
-  // Botão de som
-  const speakBtn = document.getElementById('btn-speak-front');
-  speakBtn.style.display = opts.sound ? 'flex' : 'none';
-  speakBtn.classList.remove('speaking');
-
-  if (opts.type) {
+  CartaoFala.fechar();
+  if (opts.speak) {
+    ['btn-flip','btn-no','btn-yes'].forEach(id => { document.getElementById(id).style.display = 'none'; });
+    document.getElementById('type-area').classList.remove('visible');
+    CartaoFala.abrir(card);
+  } else if (opts.type) {
     document.getElementById('type-area').classList.add('visible');
     document.getElementById('type-input').value = '';
     document.getElementById('type-input').className = '';
     document.getElementById('type-feedback').textContent = '';
     document.getElementById('type-answer-reveal').textContent = '';
-    document.getElementById('btn-type-check').textContent = 'Confirmar · Enter';
+    document.getElementById('btn-type-check').textContent = 'Não sei · Enter';
     document.getElementById('btn-flip').style.display = 'none';
     document.getElementById('btn-no').style.display   = 'none';
     document.getElementById('btn-yes').style.display  = 'none';
@@ -1277,6 +1451,8 @@ function updateProgress() {
   const total = queue.length;
   document.getElementById('deck-pos').textContent = `${cursor+1} / ${total}`;
   document.getElementById('progress-bar').style.width = `${(cursor/total)*100}%`;
+  const left = total - cursor - 1;
+  document.getElementById('deck-remaining').textContent = left === 0 ? 'último' : left === 1 ? '1 restante' : `${left} restantes`;
 }
 
 function updateStats(k,u) {
@@ -1288,10 +1464,17 @@ function updateStats(k,u) {
 //  FLIP + SOUND
 // ══════════════════════════════════════
 function flipCard() {
-  if (opts.type) return;
+  if (opts.type || opts.speak) return;
   flipped = !flipped;
   document.getElementById('card-inner').classList.toggle('flipped', flipped);
+  syncSpeakBtn();
   if (flipped && opts.sound) speakFront();
+}
+
+// No modo invertido o som é a resposta: o botão só aparece depois de revelar
+function syncSpeakBtn() {
+  document.getElementById('btn-speak-front').style.display =
+    opts.sound && (!opts.invert || flipped || typeChecked) ? 'flex' : 'none';
 }
 
 document.getElementById('card-inner').addEventListener('click', flipCard);
@@ -1308,14 +1491,6 @@ function romajiToHiragana(str) {
 
   // Tabela de conversão — ordem importa: mais longos primeiro
   const map = [
-    // sons especiais
-    ['tchi','っち'],['cchi','っち'],
-    ['ttsu','っつ'],['xtsu','っつ'],
-    ['tta','った'],['tto','っと'],['tte','って'],
-    ['kka','っか'],['kki','っき'],['kku','っく'],['kke','っけ'],['kko','っこ'],
-    ['ssa','っさ'],['ssi','っし'],['ssu','っす'],['sse','っせ'],['sso','っそ'],
-    ['ppa','っぱ'],['ppi','っぴ'],['ppu','っぷ'],['ppe','っぺ'],['ppo','っぽ'],
-    ['hha','っは'],
     // combinações com y
     ['sha','しゃ'],['shi','し'],['shu','しゅ'],['she','しぇ'],['sho','しょ'],
     ['chi','ち'],['cha','ちゃ'],['chu','ちゅ'],['che','ちぇ'],['cho','ちょ'],
@@ -1351,16 +1526,19 @@ function romajiToHiragana(str) {
     ['da','だ'],['di','ぢ'],['du','づ'],['de','で'],['do','ど'],
     ['ba','ば'],['bi','び'],['bu','ぶ'],['be','べ'],['bo','ぼ'],
     ['pa','ぱ'],['pi','ぴ'],['pu','ぷ'],['pe','ぺ'],['po','ぽ'],
-    ['nn','ん'],['n\'','ん'],
-    // n antes de consoante (exceto n+vogal)
   ];
 
   let result = '';
   let i = 0;
   while (i < s.length) {
-    // trata 'n' isolado antes de consoante ou fim de string
-    if (s[i] === 'n' && (i+1 >= s.length || !'aiueoyn'.includes(s[i+1]))) {
-      result += 'ん'; i++; continue;
+    const c = s[i], nx = s[i+1] || ' ';
+    // ん: n sem vogal/y depois (konnichiwa, kin'youbi) ou m antes de b/m/p (tempura)
+    if ((c === 'n' && !'aiueoy'.includes(nx)) || (c === 'm' && 'bmp'.includes(nx))) {
+      result += 'ん'; i += /['’]/.test(nx) ? 2 : 1; continue;
+    }
+    // っ: consoante dobrada (irasshai, gakkou) ou t antes de ch (matcha)
+    if ((c === nx && /[b-df-hj-np-tv-z]/.test(c)) || s.startsWith('tch', i)) {
+      result += 'っ'; i++; continue;
     }
     let matched = false;
     for (const [rom, hira] of map) {
@@ -1383,42 +1561,28 @@ function isRomaji(text) {
   return latin.length > kanaKanji.length;
 }
 
-function speakText(raw, btnEl) {
-  if (!('speechSynthesis' in window)) return;
-  const textToSpeak = isRomaji(raw) ? romajiToHiragana(raw) : raw;
-  window.speechSynthesis.cancel();
-  const utt = new SpeechSynthesisUtterance(textToSpeak);
-  const voices = window.speechSynthesis.getVoices();
-  let selectedVoice = voices.find(v => v.lang.startsWith('ja') && v.localService && !v.name.includes('Google'));
-  if (!selectedVoice) selectedVoice = voices.find(v => v.lang.startsWith('ja') && !v.name.includes('Google'));
-  if (!selectedVoice) selectedVoice = voices.find(v => v.lang.startsWith('ja'));
-  if (selectedVoice) utt.voice = selectedVoice;
-  utt.lang   = 'ja-JP';
-  utt.rate   = isIOS ? 0.85 : 0.88;
-  utt.pitch  = 1.0;
-  utt.volume = 1.0;
+// O que a voz lê: o kana do próprio cartão ("bom dia — おはようございます"); sem kana, a frente
+function spokenText(card) {
+  if (JP.test(card.front)) return card.front;
+  const all  = jpParts(card.back);
+  const kana = all.filter(p => !/[\u4e00-\u9fff]/.test(p));   // com leitura em kana, dispensa o kanji
+  return (kana.length ? kana : all).join('、').replace(/[0-9a-zà-ÿ]+/gi, '').trim() || card.front;
+}
+
+function speakText(raw, btnEl, lang = 'ja') {
+  const text = lang !== 'ja' ? raw.replace(/\s*\/\s*/g, ', ') : (isRomaji(raw) ? romajiToHiragana(raw) : raw).replace(/\s*\/\s*/g, '、');
   if (btnEl) btnEl.classList.add('speaking');
-  utt.onend  = () => { if (btnEl) btnEl.classList.remove('speaking'); };
-  utt.onerror = () => { if (btnEl) btnEl.classList.remove('speaking'); };
-  window.speechSynthesis.speak(utt);
+  Voz.falar(text, lang).then(() => { if (btnEl) btnEl.classList.remove('speaking'); });
 }
 
 function speakFront() {
-  const btn = document.getElementById('btn-speak');
-  speakText(deck[queue[cursor]].front, btn);
-}
-
-// Carrega vozes quando estiverem prontas
-if (window.speechSynthesis) {
-  window.speechSynthesis.addEventListener('voiceschanged', () => {
-    window.speechSynthesis.getVoices();
-  });
+  const lang = folderLang(folders[activeFolderIdx]), card = deck[queue[cursor]];
+  speakText(lang === 'ja' ? spokenText(card) : card.front, document.getElementById('btn-speak-front'), lang);
 }
 
 document.getElementById('btn-speak-front').addEventListener('click', e => {
   e.stopPropagation();
-  const btn = document.getElementById('btn-speak-front');
-  speakText(deck[queue[cursor]].front, btn);
+  speakFront();
 });
 
 // ══════════════════════════════════════
@@ -1426,17 +1590,50 @@ document.getElementById('btn-speak-front').addEventListener('click', e => {
 // ══════════════════════════════════════
 function normalizeAnswer(s) {
   return s.trim().toLowerCase()
-    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .normalize('NFKD').replace(/[\u0300-\u036f]/g,'')
     .replace(/[^\w\u3040-\u30ff\u4e00-\u9fff]/g,'');
 }
 
+// Respostas aceitas: "três (三) — さん 3" vale três, 三, さん ou 3.
+// Observação em português não vale sozinha ("avô (meu)"), a não ser que repita a resposta ("pai (meu pai)")
+function answerVariants(text) {
+  return text
+    .replace(/\s*\(([^)]*)\)/g, (_, note, pos) => JP.test(note) || note.includes(text.slice(0, pos).trim()) ? `/${note}/` : '')
+    .split(/[—–\/\\·\n]|\s+ou\s+|\s+(?=\d)/i)
+    .map(normalizeAnswer).filter(Boolean);
+}
+
+const toHira = t => t.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+
+// No máximo 1 letra trocada, faltando ou sobrando
+function oneTypo(a, b) {
+  let i = 0, j = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  while (j < Math.min(a.length, b.length) - i && a[a.length-1-j] === b[b.length-1-j]) j++;
+  return Math.max(a.length, b.length) - i - j <= 1;
+}
+
+function isCorrect(raw, idx) {
+  const typed = normalizeAnswer(raw);
+  if (!typed) return false;
+  const variants = answerVariants(faces(deck[idx]).a);
+  // palavra inteira em hiragana vale por katakana (あめりか = アメリカ); letra solta não (あ ≠ ア)
+  if (variants.some(v => v === typed || (v.normalize('NFC').length > 1 && toHira(v) === toHira(typed)))) return true;
+  const parts = answerVariants(raw);
+  if (parts.length > 1 && parts.every(p => variants.includes(p))) return true;
+  // De 5 letras em diante aceita 1 erro ou resposta incompleta, menos se for a resposta de
+  // outro cartão (filho/filha, junho/julho)
+  if (typed.length < 5) return false;
+  const fitsOther = deck.some(c => answerVariants(faces(c).a).some(v => v.startsWith(typed) && !variants.includes(v)));
+  return !fitsOther && variants.some(v =>
+    (v.startsWith(typed) && typed.length >= v.length / 2) || (v.length >= 5 && !JP.test(v) && oneTypo(v, typed)));
+}
+
 function checkType() {
-  if (typeChecked) { advanceCard(typeChecked === 'yes'); return; }
-  const input  = document.getElementById('type-input');
-  const answer = deck[queue[cursor]].back;
-  const variants = answer.split(/[—\/\(]/).map(normalizeAnswer).filter(Boolean);
-  const typed    = normalizeAnswer(input.value);
-  const correct  = variants.some(v => v === typed || v.startsWith(typed) || typed.startsWith(v));
+  if (typeChecked) { advanceCard(); return; }
+  const input   = document.getElementById('type-input');
+  const correct = isCorrect(input.value, queue[cursor]);
+  document.getElementById('type-answer-reveal').textContent = faces(deck[queue[cursor]]).a;
 
   if (correct) {
     input.className = 'correct';
@@ -1449,9 +1646,8 @@ function checkType() {
     if (opts.sound) speakFront();
   } else {
     input.className = 'wrong';
-    document.getElementById('type-feedback').textContent = '✗ Errado';
+    document.getElementById('type-feedback').textContent = input.value.trim() ? '✗ Errado' : 'Resposta:';
     document.getElementById('type-feedback').style.color = '#f5c6c1';
-    document.getElementById('type-answer-reveal').textContent = `Resposta: ${answer}`;
     typeChecked = 'no';
     noList.push(queue[cursor]);
     unknown++; updateStats(known, unknown);
@@ -1459,17 +1655,19 @@ function checkType() {
     if (opts.sound) speakFront();
   }
   updateQuickReview();
+  syncSpeakBtn();
   document.getElementById('btn-type-check').textContent = 'Próximo · Enter';
 }
 
-function advanceCard(knew) {
-  if (!opts.type && opts.srs) srsUpdate(activeFolderIdx, queue[cursor], knew);
-  cursor++; showCard();
-}
+function advanceCard() { cursor++; showCard(); }   // o SRS já foi gravado por quem chamou
 
 document.getElementById('btn-type-check').addEventListener('click', checkType);
 document.getElementById('type-input').addEventListener('keydown', e => {
-  if (e.key === 'Enter') checkType();
+  // Enter que confirma a conversão do teclado japonês (229) ou tecla presa não envia
+  if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229 && !e.repeat) checkType();
+});
+document.getElementById('type-input').addEventListener('input', e => {
+  if (!typeChecked) document.getElementById('btn-type-check').textContent = e.target.value.trim() ? 'Confirmar · Enter' : 'Não sei · Enter';
 });
 
 // ══════════════════════════════════════
@@ -1479,14 +1677,14 @@ document.getElementById('btn-no').addEventListener('click', () => {
   noList.push(queue[cursor]); unknown++; updateStats(known,unknown);
   if (opts.srs) srsUpdate(activeFolderIdx, queue[cursor], false);
   updateQuickReview();
-  advanceCard(false);
+  advanceCard();
 });
 
 document.getElementById('btn-yes').addEventListener('click', () => {
   yesList.push(queue[cursor]); known++; updateStats(known,unknown);
   if (opts.srs) srsUpdate(activeFolderIdx, queue[cursor], true);
   updateQuickReview();
-  advanceCard(true);
+  advanceCard();
 });
 
 // ══════════════════════════════════════
@@ -1521,6 +1719,8 @@ function endRound() {
   showStudyWidgets(false);
   const total = queue.length;
   const pct   = total > 0 ? Math.round((known/total)*100) : 0;
+  document.getElementById('done-title').textContent = 'Pasta concluída!';
+  document.getElementById('btn-restart').textContent = 'Reiniciar pasta';
   document.getElementById('done-summary').textContent =
     `Você acertou ${known} de ${total} cartões (${pct}%). ` +
     (noList.length > 0 ? `${noList.length} para revisar.` : 'Pasta dominada! 🎉');
@@ -1541,7 +1741,7 @@ function endRound() {
   renderLibrary();
 }
 
-document.getElementById('btn-restart').addEventListener('click', () => startRound(getFilteredIndices()));
+document.getElementById('btn-restart').addEventListener('click', () => startRound(getFilteredIndices(srsIdle)));
 
 document.getElementById('btn-retry-no').addEventListener('click', () => { if (noList.length) startRound(noList); });
 
@@ -1551,10 +1751,13 @@ document.getElementById('btn-retry-no').addEventListener('click', () => { if (no
 document.addEventListener('keydown', e => {
   if (!document.getElementById('screen-study').classList.contains('visible')) return;
   if (document.getElementById('state-done').classList.contains('visible')) return;
-  if (opts.type) return;
+  if (opts.type || opts.speak) return;
+  const flip = e.key === ' ' || e.key === 'ArrowDown';
+  if (flip) e.preventDefault();
+  if (e.repeat) return;   // seta presa saía marcando vários cartões
   if (e.key === 'ArrowLeft')  document.getElementById('btn-no').click();
   if (e.key === 'ArrowRight') document.getElementById('btn-yes').click();
-  if (e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); flipCard(); }
+  if (flip) flipCard();
 });
 
 // ══════════════════════════════════════
@@ -1564,8 +1767,6 @@ function shuffle(arr) {
   for (let i=arr.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
   return arr;
 }
-
-window.speechSynthesis && window.speechSynthesis.addEventListener('voiceschanged', () => {});
 
 // ══════════════════════════════════════
 //  GAMES ENGINE
@@ -1580,6 +1781,7 @@ function showScreen(id) {
   study.classList.toggle('visible', id === 'screen-study');
   games.classList.toggle('visible', id === 'screen-games');
   game.classList.toggle('visible',  id === 'screen-game');
+  window.scrollTo(0, 0);
 }
 
 // ── state ──
@@ -1610,6 +1812,7 @@ document.getElementById('btn-games-hub').addEventListener('click', () => {
 });
 document.getElementById('btn-games-back').addEventListener('click', () => {
   gameActiveFolderIdx = -1; gameActiveTags = new Set();
+  document.getElementById('game-tag-row').style.display = 'none';
   showScreen('screen-library');
 });
 document.getElementById('game-back').addEventListener('click', () => { stopGame(); showScreen('screen-games'); });
@@ -1619,11 +1822,12 @@ document.getElementById('game-back-hub').addEventListener('click', () => { stopG
 function renderGameFolderPicker() {
   const grid = document.getElementById('gfp-grid');
   grid.innerHTML = '';
-  if (!folders.length) { grid.innerHTML = '<div class="empty-hint" style="grid-column:1/-1">Nenhuma pasta carregada ainda</div>'; return; }
+  if (!folders.some(f => folderLang(f) === curLang())) { grid.innerHTML = '<div class="empty-hint" style="grid-column:1/-1">Nenhuma pasta carregada ainda</div>'; return; }
   folders.forEach((f, i) => {
+    if (folderLang(f) !== curLang()) return;
     const card = document.createElement('div');
     card.className = 'gfp-card' + (gameActiveFolderIdx === i ? ' selected' : '');
-    card.innerHTML = `<div class="gfp-name">${esc(f.name)}</div><div class="gfp-meta">${f.cards.length} cartões</div>`;
+    card.innerHTML = `<div class="gfp-name">${esc(deckTitle(f.name))}</div><div class="gfp-meta">${f.cards.length} cartões</div>`;
     card.addEventListener('click', () => {
       gameActiveFolderIdx = i; gameActiveTags = new Set();
       document.querySelectorAll('.gfp-card').forEach(c => c.classList.remove('selected'));
@@ -1641,7 +1845,7 @@ function buildGameTagFilter() {
   const tags = [...new Set(f.cards.map(c => c.tag).filter(Boolean))];
   const row = document.getElementById('game-tag-row');
   const dd  = document.getElementById('game-tag-dropdown');
-  if (!tags.length) { row.style.display = 'none'; return; }
+  if (!hasUsefulTags(f.cards)) { row.style.display = 'none'; return; }
   row.style.display = 'block';
   dd.innerHTML = ''; gameActiveTags = new Set();
 
@@ -1662,10 +1866,10 @@ function buildGameTagFilter() {
     const open = dd.classList.toggle('open');
     document.getElementById('game-tag-arrow').textContent = open ? '▲' : '▼';
   };
-  document.addEventListener('click', () => { dd.classList.remove('open'); document.getElementById('game-tag-arrow').textContent = '▼'; });
-  dd.addEventListener('click', e => e.stopPropagation());
   updateGameTagPreview();
 }
+document.addEventListener('click', () => { document.getElementById('game-tag-dropdown').classList.remove('open'); document.getElementById('game-tag-arrow').textContent = '▼'; });
+document.getElementById('game-tag-dropdown').addEventListener('click', e => e.stopPropagation());
 
 function toggleGameTag(tag) {
   if (tag === '__all__') gameActiveTags = new Set();
@@ -1698,8 +1902,16 @@ function stopGame() {
   document.getElementById('bubble-arena').innerHTML = '';
 }
 
+// Agenda algo do jogo atual; sair ou trocar de jogo cancela
+function gameLater(fn, ms) { gameBubbleHandles.push(setTimeout(fn, ms)); }
+
+// Fala a palavra do cartão depois da resposta
+function gameSpeak(card) { const lang = folderLang(folders[gameActiveFolderIdx]); if (opts.sound) speakText(lang === 'ja' ? spokenText(card) : card.front, null, lang); }
+function syncGameSound() { document.getElementById('game-sound').textContent = opts.sound ? '🔊' : '🔇'; }
+document.getElementById('game-sound').addEventListener('click', () => { opts.sound = !opts.sound; saveOpts(); syncGameSound(); });
+
 function startGame(mode) {
-  stopGame();
+  stopGame(); syncGameSound();
   gameCards = shuffle([...getGameCards()]);
   gameQueue = [...gameCards]; gameCursor = 0; gameScore = 0; gameTotal = gameQueue.length;
   showScreen('screen-game');
@@ -1723,14 +1935,15 @@ function endGame(emoji,title,msg) {
   document.getElementById('game-end-emoji').textContent=emoji;
   document.getElementById('game-end-title').textContent=title;
   document.getElementById('game-end-msg').textContent=msg;
-  document.getElementById('game-end').classList.add('visible');
+  const end=document.getElementById('game-end'); end.classList.add('visible');
+  end.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 
 // ── MCQ ──
-let mcqTimed=false, mcqAnswered=false, timerInterval=null;
+let mcqTimed=false, mcqAnswered=false, mcqCorrect=0, timerInterval=null;
 
 function startMCQ(timed) {
-  mcqTimed=timed;
+  mcqTimed=timed; mcqCorrect=0;
   const ui=document.getElementById('game-mcq-ui'); ui.style.display='flex'; ui.style.flexDirection='column';
   if (timed) document.getElementById('game-timer-wrap').style.display='block';
   showMCQQuestion();
@@ -1742,37 +1955,38 @@ function getDistractors(correct,n) {
 
 function showMCQQuestion() {
   if (gameCursor>=gameQueue.length) {
-    const pct=Math.round((gameScore/(gameTotal*10))*100);
+    const pct=Math.round((mcqCorrect/gameTotal)*100);
     endGame(pct>=80?'🏆':pct>=50?'⭐':'📚','Jogo encerrado!',`Pontuação: ${gameScore} pts (${pct}% de acerto)`); return;
   }
   mcqAnswered=false;
   const card=gameQueue[gameCursor]; updateGameProgress();
   const qImg=document.getElementById('game-q-img'), qText=document.getElementById('game-q-text');
-  if (card.img) { qImg.src=card.img; qImg.classList.add('visible'); qText.style.display='none'; }
-  else { qImg.classList.remove('visible'); qText.style.display=''; qText.textContent=card.front; const l=card.front.length; qText.style.fontSize=l<=3?'2.8rem':l<=8?'2.2rem':l<=16?'1.7rem':'1.3rem'; }
-  const opts=shuffle([card.back,...getDistractors(card,3)]);
+  qText.textContent=card.front; const l=card.front.length; qText.style.fontSize=l<=3?'2.8rem':l<=8?'2.2rem':l<=16?'1.7rem':'1.3rem';
+  qText.style.display=card.img?'none':''; setImg(qImg,card.img,()=>{ qText.style.display=''; });
+  const choices=shuffle([card.back,...getDistractors(card,3)]);
   const container=document.getElementById('game-options'); container.innerHTML='';
-  opts.forEach(opt=>{ const b=document.createElement('div'); b.className='game-opt'; b.textContent=opt; b.addEventListener('click',()=>handleMCQAnswer(b,opt,card.back)); container.appendChild(b); });
+  choices.forEach(opt=>{ const b=document.createElement('div'); b.className='game-opt'; b.textContent=opt; b.addEventListener('click',()=>handleMCQAnswer(b,opt,card.back)); container.appendChild(b); });
   if (mcqTimed) startMCQTimer(card.back);
 }
 
 function handleMCQAnswer(btnEl,chosen,correct) {
   if (mcqAnswered) return; mcqAnswered=true; stopTimer();
   document.querySelectorAll('.game-opt').forEach(b=>{ b.classList.add('revealed'); if(b.textContent===correct) b.classList.add('correct'); });
-  if (chosen===correct) { btnEl.classList.add('correct'); addScore(mcqTimed?15:10); } else btnEl.classList.add('wrong');
-  gameCursor++; setTimeout(showMCQQuestion,900);
+  if (chosen===correct) { btnEl.classList.add('correct'); mcqCorrect++; addScore(mcqTimed?15:10); } else btnEl.classList.add('wrong');
+  gameSpeak(gameQueue[gameCursor]);
+  gameCursor++; gameLater(showMCQQuestion,chosen===correct?900:1600);
 }
 
 function stopTimer() { if(timerInterval){clearInterval(timerInterval);timerInterval=null;} }
 
 function startMCQTimer(correct) {
   const bar=document.getElementById('game-timer-bar'); const duration=6000,step=50; let elapsed=0;
-  bar.style.width='100%'; bar.style.background='var(--torii)';
+  bar.style.width='100%'; bar.style.background='var(--moss)';
   timerInterval=setInterval(()=>{
     elapsed+=step;
     const pct=Math.max(0,100-(elapsed/duration)*100);
-    bar.style.width=pct+'%'; bar.style.background=pct>50?'var(--torii)':pct>20?'#e67e22':'#c0392b';
-    if(elapsed>=duration){ stopTimer(); if(!mcqAnswered){ mcqAnswered=true; document.querySelectorAll('.game-opt').forEach(b=>{b.classList.add('revealed');if(b.textContent===correct)b.classList.add('correct');}); gameCursor++; setTimeout(showMCQQuestion,900); } }
+    bar.style.width=pct+'%'; bar.style.background=pct>50?'var(--moss)':pct>20?'#e67e22':'var(--torii)';
+    if(elapsed>=duration){ stopTimer(); if(!mcqAnswered){ mcqAnswered=true; document.querySelectorAll('.game-opt').forEach(b=>{b.classList.add('revealed');if(b.textContent===correct)b.classList.add('correct');}); gameSpeak(gameQueue[gameCursor]); gameCursor++; gameLater(showMCQQuestion,1600); } }
   },step);
   gameTimerHandle=timerInterval;
 }
@@ -1780,26 +1994,31 @@ function startMCQTimer(correct) {
 // ── Memory ──
 function startMemory() {
   const ui=document.getElementById('game-memory-ui'); ui.style.display='block';
-  const pool=shuffle([...gameCards]).slice(0,8); gameTotal=pool.length;
+  // Sem frente ou verso repetido na mesa (あ e ア são "a"): o par certo era dado como errado
+  const seen=new Set();
+  const pool=shuffle([...gameCards]).filter(c=>{ const f='f'+c.front,v='v'+c.back; if(seen.has(f)||seen.has(v)) return false; seen.add(f).add(v); return true; }).slice(0,8); gameTotal=pool.length;
   const tiles=[]; pool.forEach((c,i)=>{ tiles.push({pairId:i,side:'front',text:c.front,img:c.img||''}); tiles.push({pairId:i,side:'back',text:c.back,img:''}); }); shuffle(tiles);
   const grid=document.getElementById('memory-grid'); grid.style.gridTemplateColumns='repeat(4,1fr)'; grid.innerHTML='';
   let flipped=[],matched=0,locked=false;
   tiles.forEach(tile=>{
     const cell=document.createElement('div'); cell.className='mem-card'; cell.dataset.pairId=tile.pairId; cell.dataset.side=tile.side;
-    cell.innerHTML=`<div class="mem-inner"><div class="mem-face mem-back-face">🀫</div><div class="mem-face mem-front-face">${tile.img?`<img src="${tile.img}" style="max-width:100%;max-height:60px;object-fit:contain;mix-blend-mode:multiply;">`:esc(tile.text)}</div></div>`;
+    cell.innerHTML=`<div class="mem-inner"><div class="mem-face mem-back-face">🀫</div><div class="mem-face mem-front-face">${tile.img?`<img src="${esc(localImg(tile.img))}" style="max-width:100%;max-height:60px;object-fit:contain;mix-blend-mode:multiply;">`:esc(tile.text)}</div></div>`;
+    const im=cell.querySelector('img'); if(im) im.onerror=()=>im.replaceWith(tile.text);
     cell.addEventListener('click',()=>{
       if(locked||cell.classList.contains('flipped')||cell.classList.contains('matched')) return;
       cell.classList.add('flipped'); flipped.push(cell);
       if(flipped.length===2){
         locked=true; const [a,b]=flipped;
         if(a.dataset.pairId===b.dataset.pairId && a.dataset.side!==b.dataset.side){
-          setTimeout(()=>{ a.classList.add('matched'); b.classList.add('matched'); flipped=[]; locked=false; matched++; addScore(20); gameCursor=matched; updateGameProgress(); if(matched>=pool.length) endGame('🏆','Memória completa!',`Todos os ${pool.length} pares encontrados! ${gameScore} pts`); },400);
+          gameSpeak(pool[a.dataset.pairId]);
+          gameLater(()=>{ a.classList.add('matched'); b.classList.add('matched'); flipped=[]; locked=false; matched++; addScore(20); gameCursor=matched; updateGameProgress(); if(matched>=pool.length) endGame('🏆','Memória completa!',`Todos os ${pool.length} pares encontrados! ${gameScore} pts`); },400);
         } else {
-          setTimeout(()=>{ a.classList.add('wrong-flash'); b.classList.add('wrong-flash'); setTimeout(()=>{ a.classList.remove('flipped','wrong-flash'); b.classList.remove('flipped','wrong-flash'); flipped=[]; locked=false; },500); },600);
+          gameLater(()=>{ a.classList.add('wrong-flash'); b.classList.add('wrong-flash'); gameLater(()=>{ a.classList.remove('flipped','wrong-flash'); b.classList.remove('flipped','wrong-flash'); flipped=[]; locked=false; },500); },600);
         }
       }
     });
     grid.appendChild(cell);
+    shrinkToFit(cell.querySelector('.mem-front-face'));
   });
 }
 
@@ -1818,11 +2037,11 @@ function updateBubbleLives() {
 
 function showBubbleQuestion() {
   if(bubbleCursor>=gameCards.length){ endGame('🏆','Bolhas completas!',`Você passou por todas as cartas! ${gameScore} pts`); return; }
-  bubbleActive=true;
+  bubbleActive=true; const qLabel=document.getElementById('bubble-q-label'); qLabel.textContent='Qual é a tradução?'; qLabel.classList.remove('answer');
   const card=gameCards[bubbleCursor]; gameCursor=bubbleCursor; updateGameProgress();
   const qImg=document.getElementById('bubble-q-img'), qText=document.getElementById('bubble-q-text');
-  if(card.img){ qImg.src=card.img; qImg.classList.add('visible'); qText.style.display='none'; }
-  else{ qImg.classList.remove('visible'); qText.style.display=''; qText.textContent=card.front; const l=card.front.length; qText.style.fontSize=l<=3?'2.4rem':l<=8?'1.9rem':'1.5rem'; }
+  qText.textContent=card.front; const l=card.front.length; qText.style.fontSize=l<=3?'2.4rem':l<=8?'1.9rem':'1.5rem';
+  qText.style.display=card.img?'none':''; setImg(qImg,card.img,()=>{ qText.style.display=''; });
   launchBubbles([card.back,...getDistractors(card,3)],card.back);
 }
 
@@ -1839,12 +2058,12 @@ function launchBubbles(answers,correct) {
       const hue=Math.floor(Math.random()*360);
       b.style.borderColor=`hsla(${hue},60%,70%,.35)`; b.style.background=`hsla(${hue},40%,60%,.08)`;
       b.addEventListener('click',()=>handleBubblePop(b,ans,correct));
-      arena.appendChild(b);
+      arena.appendChild(b); shrinkToFit(b);
       const esc2=setTimeout(()=>{
         if(b.parentNode){ b.parentNode.removeChild(b);
-          if(ans===correct&&bubbleActive){ bubbleActive=false; bubbleLives--; updateBubbleLives(); arena.innerHTML=''; gameBubbleHandles.forEach(h2=>clearTimeout(h2));
+          if(ans===correct&&bubbleActive){ bubbleActive=false; bubbleLives--; updateBubbleLives(); showBubbleAnswer(correct); arena.innerHTML=''; gameBubbleHandles.forEach(h2=>clearTimeout(h2));
             if(bubbleLives<=0){ endGame('💔','Game Over!',`Você perdeu todas as vidas. Pontuação: ${gameScore} pts`); }
-            else{ bubbleCursor++; const h3=setTimeout(showBubbleQuestion,600); gameBubbleHandles.push(h3); }
+            else{ bubbleCursor++; gameLater(showBubbleQuestion,1600); }
           }
         }
       },dur+200);
@@ -1854,18 +2073,25 @@ function launchBubbles(answers,correct) {
   });
 }
 
+// Errou ou deixou passar: mostra e fala a resposta certa
+function showBubbleAnswer(correct) {
+  const qLabel=document.getElementById('bubble-q-label'); qLabel.textContent='Era: '+correct.replace(/\n/g,' · '); qLabel.classList.add('answer');
+  gameSpeak(gameCards[bubbleCursor]);
+}
+
 function handleBubblePop(el,chosen,correct) {
   if(!bubbleActive) return; bubbleActive=false;
+  el.style.bottom=getComputedStyle(el).bottom;   // congela onde está; a animação de estourar a jogava para o topo
   const arena=document.getElementById('bubble-arena');
   gameBubbleHandles.forEach(h=>clearTimeout(h)); gameBubbleHandles=[];
   if(chosen===correct){
-    el.classList.add('pop-correct'); addScore(10);
-    setTimeout(()=>{ arena.innerHTML=''; bubbleCursor++; showBubbleQuestion(); },450);
+    el.classList.add('pop-correct'); addScore(10); gameSpeak(gameCards[bubbleCursor]);
+    gameLater(()=>{ arena.innerHTML=''; bubbleCursor++; showBubbleQuestion(); },450);
   } else {
     el.classList.add('pop-wrong');
     Array.from(arena.children).forEach(b=>{ if(b.textContent===correct) b.style.border='2px solid #2d6a4f'; });
-    bubbleLives--; updateBubbleLives();
-    setTimeout(()=>{ arena.innerHTML=''; if(bubbleLives<=0){ endGame('💔','Game Over!',`Você perdeu todas as vidas. Pontuação: ${gameScore} pts`); } else{ bubbleCursor++; showBubbleQuestion(); } },900);
+    bubbleLives--; updateBubbleLives(); showBubbleAnswer(correct);
+    gameLater(()=>{ arena.innerHTML=''; if(bubbleLives<=0){ endGame('💔','Game Over!',`Você perdeu todas as vidas. Pontuação: ${gameScore} pts`); } else{ bubbleCursor++; showBubbleQuestion(); } },1600);
   }
 }
 
@@ -1873,5 +2099,24 @@ function handleBubblePop(el,chosen,correct) {
 loadGitHubDecks();
 renderLibrary();
 </script>
+
+<nav id="pf-nav" aria-label="Seções">
+  <button data-aba="hoje"><i>🏮</i>Hoje</button>
+  <button data-aba="praticar"><i>🎤</i>Praticar</button>
+  <button data-aba="cartoes"><i>🃏</i>Cartões</button>
+  <button data-aba="progresso"><i>📈</i>Progresso</button>
+</nav>
+<!-- professor: voz, avaliação de pronúncia, curso e treinador -->
+<script src="professor/voz.js"></script>
+<script src="professor/avaliar.js"></script>
+<script src="professor/memoria.js"></script>
+<script src="professor/dicas.js"></script>
+<script src="professor/curso-ja.js"></script>
+<script src="professor/curso-en.js"></script>
+<script src="professor/professor.js"></script>
+<script src="professor/cartoes.js"></script>
+<script src="professor/ia.js"></script>
+<script src="professor/telas.js"></script>
+<script src="professor/nuvem.js"></script>
 </body>
 </html>
