@@ -28,7 +28,7 @@ function descarregar() { if (sujo) { clearTimeout(sujo); sujo = null; Memoria.sa
 /* Só a primeira resposta do dia mexe no intervalo; errar depois disso antecipa a revisão para amanhã. */
 function resposta(x, certo, o = {}) {
   const v = voc(x.l), c = v[x.w], h = hj(), d = Memoria.dia(), n = d['v' + x.l] || (d['v' + x.l] = [0, 0, 0]);      // hoje: [certas, erradas, novas]
-  if (!c) n[2]++; n[certo ? 0 : 1]++;
+  if (!c) { n[2]++; if (G.Heroi) Heroi.conta('novas'); } n[certo ? 0 : 1]++;
   if (!c || c[2] !== h) v[x.w] = Memoria.revisar(c, certo ? (o.facil ? 4 : o.ajuda ? 2 : 3) : 1).map(r3); else if (!certo) { c[3] = Math.min(c[3], h + 1); c[5]++; }
   salvar();
 }

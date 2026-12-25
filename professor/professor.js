@@ -30,6 +30,23 @@ function tokens(j, l = lang()) {
   cache.set(id, t); return t;
 }
 const falavel = (j, l = lang()) => tokens(j, l).map(t => t.s).join(l === 'ja' ? '' : ' ');
+/* ── montar frase: o texto do bloco não entrega a ordem (sem ponto final nem maiúscula de começo) ── */
+const semPonto = t => t.s.replace(/[、。.,!?！？]+$/, '');
+const textoBloco = (ts, i, l) => l === 'ja' ? rubi({ r: ts[i].r.map(([b, k]) => [b.replace(/[、。！？]+$/, ''), k]) }, l) : esc(semPonto(ts[i]).toLowerCase() === 'i' ? 'I' : i ? semPonto(ts[i]) : /^(I|I'|[A-Z][a-z]+day)/.test(ts[i].s) ? semPonto(ts[i]) : semPonto(ts[i]).toLowerCase());
+/* Em japonês, os blocos com partícula trocam de lugar antes do verbo sem erro. Devolve 'igual', 'vale' (certo, mas menos comum) ou ''.
+   A frase é cortada em orações (até て, ので, ば, ことが…) e só grupos inteiros se movem; perguntas, は com が e de…até ficam na ordem normal. */
+const ORACAO = /(て|ても|ては|ので|けど|ば|たら|なると|ことが|ことは|ように|ほうが)、?$|から、$|^(はい|いいえ|すみません|ごめん|わかった|いいですね|久しぶり|それ)[、！]/, SOLTO = /(は|が|を|に|で|へ|も|から|まで|より)、?$|、$|^(今|今日|明日|昨日|去年|来年|毎日|毎朝|毎晩|時々|夜|よく|初めて|(友達|家族)と)$/, PRESO = /^(お世話に|楽しみに|自然に|上手に)$/, PERG = /何|誰|どこ|どちら|どれ|どう|いつ|いくら|どんな/;
+function ordemServe(ts, idx, l) {
+  const s = i => semPonto(ts[i]), alvo = ts.map(semPonto), feito = idx.map(s); if (feito.join('|') === alvo.join('|')) return 'igual'; if (l !== 'ja' || /こと(です|でした)/.test(alvo[alvo.length - 1])) return '';
+  let a = 0; for (let b = 0; b < ts.length; b++) {
+    if (b < ts.length - 1 && !(ORACAO.test(ts[b].s) && ts[b].s !== '初めて')) continue;
+    const gs = []; let g = []; for (let i = a; i < b; i++) { g.push(i); if (SOLTO.test(ts[i].s) && !PRESO.test(ts[i].s)) { gs.push(g); g = []; } } const fim = [...g, b], txt = x => x.map(s).join('|'), fixo = x => PERG.test(txt(x)), f = x => ts[x[x.length - 1]].s;
+    const preso = gs.some(x => /は$/.test(f(x))) && gs.some(x => /が$/.test(f(x))) || gs.some(x => /から$/.test(f(x))) && gs.some(x => /まで$/.test(f(x)));
+    const parte = feito.slice(a, b + 1); if (parte.join('|') !== txt([...gs.flat(), ...fim])) { if (preso || parte.slice(-fim.length).join('|') !== txt(fim)) return ''; const resto = parte.slice(0, -fim.length), livres = gs.slice(); let p = 0, k = 0; while (p < resto.length) { const q = livres.findIndex(x => resto.slice(p, p + x.length).join('|') === txt(x)); if (q < 0) return ''; const x = livres.splice(q, 1)[0]; if (fixo(x) && gs.indexOf(x) !== k) return ''; p += x.length; k++; } if (livres.length) return ''; }
+    a = b + 1;
+  }
+  return 'vale';
+}
 // Para a voz, palavra solta vai em kana: 辛い sozinho poderia sair "tsurai"
 const falavelTk = (t, l) => l === 'ja' ? t.k.replace(/[、。！？]/g, '') : t.s;
 function rubi(t, l) { return l === 'ja' ? t.r.map(([b, k]) => k ? `<ruby>${esc(b)}<rt>${esc(k)}</rt></ruby>` : esc(b)).join('') : esc(t.s); }
@@ -103,7 +120,7 @@ function perguntar(titulo, html, botoes = [['Entendi', true]]) {
     document.body.append(d); $('.pf-bt.forte', d).focus({ preventScroll: true });
   });
 }
-const aviso = (t, ms = 2600) => { $$('.pf-aviso').forEach(x => x.remove()); const a = el(`<div class="pf-aviso" role="status">${esc(t)}</div>`); document.body.append(a); setTimeout(() => a.remove(), ms); };
+const aviso = (t, ms = 2600) => { $$('.pf-aviso').forEach(x => x.remove()); const a = el(`<div class="pf-aviso ${document.documentElement.classList.contains('pf-aberto') ? 'cima' : ''}" role="status">${esc(t)}</div>`); document.body.append(a); setTimeout(() => a.remove(), ms); };
 
 /* ═══ microfone ═══ */
 const MIC = '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M9 21h6"/></svg>';
@@ -239,13 +256,13 @@ const PASSOS = {
   // Montar a frase com blocos
   montar(p, c, d) {
     const l = T.l, f = frase(p.id, l); if (!f) return avancar(); const ts = tokens(f.j, l); if (ts.length < 3) return PASSOS.ouvir(p, c, d);
-    const limpo = t => t.s.replace(/[、。.,!?！？]+$/, ''), ordem = mistura(ts.map((_, i) => i)); let esc2 = [];
+    const ordem = mistura(ts.map((_, i) => i)); let esc2 = [];
     c.innerHTML = `${rotulo('Monte a frase')}<div class="pf-pt grande">${esc(f.p)}</div><div class="pf-monta" aria-live="polite"></div><div class="pf-blocos"></div><div class="pf-saida"></div>`;
-    const bloco = (i, on) => `<button class="pf-bloco ${l}" data-i="${i}" ${on ? '' : 'disabled'}>${l === 'ja' ? rubi({ r: ts[i].r.map(([b, k]) => [b.replace(/[、。！？]+$/, ''), k]) }, l) : esc(limpo(ts[i]).toLowerCase() === 'i' ? 'I' : i ? limpo(ts[i]) : /^(I|I'|[A-Z][a-z]+day)/.test(ts[i].s) ? limpo(ts[i]) : limpo(ts[i]).toLowerCase())}</button>`;
+    const bloco = (i, on) => `<button class="pf-bloco ${l}" data-i="${i}" ${on ? '' : 'disabled'}>${textoBloco(ts, i, l)}</button>`;
     function des() { $('.pf-monta', c).innerHTML = esc2.map(i => bloco(i, true)).join('') || '<span>Toque nos blocos na ordem certa</span>'; $('.pf-blocos', c).innerHTML = ordem.map(i => bloco(i, !esc2.includes(i))).join('');
       $$('.pf-monta .pf-bloco', c).forEach(b => b.onclick = () => { esc2 = esc2.filter(x => x !== +b.dataset.i); des(); }); $$('.pf-blocos .pf-bloco', c).forEach(b => b.onclick = () => { esc2.push(+b.dataset.i); Voz.falar(falavelTk(ts[+b.dataset.i], l), l, { vel: .95 }); des(); if (esc2.length === ts.length) conferir(); }); }
-    function conferir() { const ok = esc2.map(i => limpo(ts[i])).join(' ') === ts.map(limpo).join(' '); $$('.pf-bloco', c).forEach(b => b.disabled = true); $('.pf-monta', c).classList.add(ok ? 'certo' : 'errado'); Voz.bip(ok ? 'certo' : 'errado'); $('.pf-blocos', c).innerHTML = '';
-      $('.pf-saida', c).innerHTML = `<div class="pf-papel menor">${fraseHTML(f, l)}</div>`; $('.pf-saida .pf-frase', c).dataset.j = f.j; vista(c); setTimeout(() => T && Voz.falar(falavel(f.j, l), l), 350); if (!ok) repetirNoFim(p); botoes(d, [['🔊 Ouvir', () => Voz.falar(falavel(f.j, l), l)], ['Continuar', () => avancar(ok ? 100 : 0)]]); }
+    function conferir() { const serve = ordemServe(ts, esc2, l), ok = !!serve; $$('.pf-bloco', c).forEach(b => b.disabled = true); $('.pf-monta', c).classList.add(ok ? 'certo' : 'errado'); Voz.bip(ok ? 'certo' : 'errado'); $('.pf-blocos', c).innerHTML = '';
+      $('.pf-saida', c).innerHTML = `<div class="pf-papel menor">${serve === 'vale' ? '<p>A sua ordem também está certa. A mais comum é esta:</p>' : ''}${fraseHTML(f, l)}</div>`; $('.pf-saida .pf-frase', c).dataset.j = f.j; vista(c); setTimeout(() => T && Voz.falar(falavel(f.j, l), l), 350); if (!ok) repetirNoFim(p); botoes(d, [['🔊 Ouvir', () => Voz.falar(falavel(f.j, l), l)], ['Continuar', () => avancar(ok ? 100 : 0)]]); }
     des();
   },
   // Leitura em voz alta, frase por frase
@@ -343,5 +360,5 @@ function relatorio(t) {
   botoes(d, [['Fechar', fechar]]);
 }
 
-G.Prof = { PASSOS, repetirNoFim, $, $$, esc, el, mistura, um, S, lang, curso, cfg, IDIOMA, tokens, falavel, rubi, fraseHTML, rico, frase, deCartao, dicionario, avaliar, contabilizar, faixa, passou, perguntar, aviso, doca, painel, pintar, treinar, fechar, avancar, botoes, rotulo, vista, ferramentas, sonsDa, abrirTela, PASTA, AJUDA, MIC, get T() { return T; }, usarMicro: m => { micro = m; } };
+G.Prof = { PASSOS, repetirNoFim, $, $$, esc, el, mistura, um, S, lang, curso, cfg, IDIOMA, tokens, falavel, rubi, textoBloco, ordemServe, fraseHTML, rico, frase, deCartao, dicionario, avaliar, contabilizar, faixa, passou, perguntar, aviso, doca, painel, pintar, treinar, fechar, avancar, botoes, rotulo, vista, ferramentas, sonsDa, abrirTela, PASTA, AJUDA, MIC, get T() { return T; }, usarMicro: m => { micro = m; } };
 })(window);

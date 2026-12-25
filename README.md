@@ -23,6 +23,30 @@ O app abre na aba **Hoje**, com o treino do dia montado pelo professor. Você fa
 
 O botão no topo troca entre **日本語** e **English**. Cada língua guarda seu progresso.
 
+## Jogos
+
+A aba **Jogos** escolhe sozinha as palavras: primeiro as que você está para esquecer, depois algumas novas, apresentadas antes de valer ponto. São 597 palavras em japonês e 720 em inglês, revisadas pelo mesmo agendador do treino.
+
+- **Bolhas**: estoure a palavra certa entre as que sobem. Às vezes a regra muda: estoure só as de um tema ou só as escritas certo.
+- **Karuta**: ouça a palavra e pegue a carta antes do tanuki.
+- **Pares velozes**: ligue palavra e tradução contra o relógio.
+- **Dragão das letras**: junte as sílabas (ou letras) na ordem para escrever a palavra.
+- **Corte**: corte o bambu com a palavra que completa a frase. A explicação aparece quando você erra.
+- **Shiritori** (em inglês, **Corrente**): fale uma palavra que comece onde a anterior terminou.
+
+### Jornada, o RPG
+
+Um dragão comeu as palavras do mundo. Escolha um personagem (samurai, ninja, miko ou raposa) e recupere as palavras em oito regiões por língua: de Okinawa a Hokkaido em japonês, de Londres a Sydney em inglês.
+
+- **O personagem evolui com o estudo**: treino do dia, falas no microfone, jogos, missões e batalhas dão experiência. São sete formas, de Aprendiz (nível 1) a Lenda (nível 40).
+- **Conversas**: alguém pede ajuda na língua que você estuda, e você mostra que entendeu.
+- **Batalhas**: *Golpe* (escolher a palavra), *Eco* (entender de ouvido), *Técnica* (montar a frase) e *Kiai* (falar a frase, o mais forte, com a correção de sempre). Cada inimigo é fraco contra um deles.
+- **Chefes**: só aparecem depois do treino do dia.
+- **Loja**: o vendedor dá um desconto, mas fala o preço na língua. Quem entende, leva.
+- **Missões do dia**: três, com um baú quando você cumpre todas.
+
+Os efeitos sonoros desligam em Progresso, Voz e microfone.
+
 ### Se não sair som
 
 No iPhone, o modo silencioso corta a voz de qualquer página do Safari: desligue na lateral ou na Central de Controle. Se continuar mudo, toque em **🔊 Testar o som**, em Progresso. O teste fala de três jeitos, um deles feito para funcionar no silencioso, e guarda o que você ouviu.
@@ -51,8 +75,8 @@ O progresso fica só no aparelho. Use **💾 Salvar backup** e, para restaurar, 
 
 ## Arquivos
 
-- `index.html`: cartões, jogos e a página
-- `professor/`: professor (voz, avaliação, memória, curso de cada língua, telas)
+- `index.html`: cartões e a página
+- `professor/`: professor (voz, avaliação, memória, curso de cada língua, telas), jogos (`jogos*.js`, `palavras.js`, `banco.js`) e a Jornada (`jornada*.js`, `heroi*.js`, `monstros.js`, `cenarios.js`)
 - `Decks/`: baralhos e a lista usada quando a API do GitHub não responde
 - `professor/LICENCAS.md`: origem dos dicionários
 
@@ -62,4 +86,4 @@ O reconhecedor de voz do navegador devolve texto. O app transforma esse texto e 
 
 ## Ideias de outros apps
 
-ELSA Speak (correção som a som e treino do som fraco), Speak (falar desde o primeiro minuto e conversar com IA), Duolingo (sequência de dias e lembrete), Pimsleur (pergunta, pausa, resposta, com intervalos crescentes), Satori Reader (texto com furigana e áudio por frase) e Anki (revisão pelo agendador FSRS). Curso, textos e código foram escritos para este app.
+ELSA Speak (correção som a som e treino do som fraco), Speak (falar desde o primeiro minuto e conversar com IA), Duolingo (sequência de dias e lembrete), Pimsleur (pergunta, pausa, resposta, com intervalos crescentes), Satori Reader (texto com furigana e áudio por frase) e Anki (revisão pelo agendador FSRS). A ideia de aprender lutando com palavras vem de RPGs de idiomas como WonderLang e Wagotabi. Curso, textos, desenhos e código foram feitos para este app.

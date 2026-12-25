@@ -65,7 +65,7 @@ function palco(o) {
   const fu = $('.jg-furi', d); if (fu) fu.onclick = () => { cfg('furi', !cfg('furi')); fu.classList.toggle('on', !!cfg('furi')); fu.setAttribute('aria-pressed', !!cfg('furi')); d.classList.toggle('sem-furi', !cfg('furi')); if (X.aoFuri) X.aoFuri(); };
   X.pintaVidas(); return X;
 }
-/* Tela final. r: {venceu, titulo, sub, estrelas 0–3, xp, moedas, denovo(), extra (html)} */
+/* Tela final. r: {venceu, titulo, sub, estrelas 0–3, xp, moedas, denovo(), extra (html), unidade (dos pontos), meio: [número, rótulo]} */
 function fim(X, r) {
   if (X.acabou) return; X.acabou = true; X.paraLaco(); X.tempo(); Voz.calar(); Palavras.descarregar();
   const D = dados(X.id, X.l), novo = X.pts > (D.rec || 0) && D.vezes > 0; if (X.pts > (D.rec || 0)) D.rec = X.pts; D.vezes++; if (r.guardar) Object.assign(D, r.guardar); Memoria.salvar();
@@ -74,7 +74,7 @@ function fim(X, r) {
   const t = el(`<div class="jg-fim" role="dialog" aria-modal="true"><div class="jg-fimcaixa">
     <div class="jg-estrelas" role="img" aria-label="${r.estrelas ?? 1} de 3 estrelas">${[1, 2, 3].map(i => `<svg viewBox="0 0 24 24" class="${i <= (r.estrelas ?? 1) ? 'on' : ''}" style="--i:${i}"><path d="M12 2.500l2.900 6.100 6.700.8-5 4.600 1.300 6.600L12 17.300 6.100 20.600l1.300-6.600-5-4.600 6.700-.8z"/></svg>`).join('')}</div>
     <h2>${r.titulo || 'Fim de jogo'}</h2>${r.sub ? `<p class="pf-sub">${r.sub}</p>` : ''}
-    <div class="pf-nums"><div><b>${X.pts}</b>${novo ? '<em>recorde!</em>' : `pontos${D.rec ? `, recorde ${D.rec}` : ''}`}</div><div><b>${X.certas.length}</b>${X.certas.length === 1 ? 'palavra certa' : 'palavras certas'}</div><div><b>${X.melhorCombo}</b>seguidas</div></div>
+    <div class="pf-nums"><div><b>${X.pts}</b>${r.unidade || (novo ? '<em>recorde!</em>' : `pontos${D.rec ? `, recorde ${D.rec}` : ''}`)}</div><div><b>${r.meio ? r.meio[0] : X.certas.length}</b>${r.meio ? r.meio[1] : X.certas.length === 1 ? 'palavra certa' : 'palavras certas'}</div><div><b>${X.melhorCombo}</b>seguidas</div></div>
     ${g ? Heroi.barraGanho(g) : ''}${r.extra || ''}
     ${erradas.length ? `<div class="pf-papel menor esq"><b>Para rever</b>${erradas.map((x, i) => `<button class="jg-rever" data-i="${i}"><span class="${X.l}" lang="${X.l}">${H.html(x)}</span><small>${esc(x.pt)}</small><i>🔊</i></button>`).join('')}</div>` : ''}
     <div class="jg-fimbts">${erradas.length ? '<button class="pf-bt" data-a="falar">🎤 Falar as que errei</button>' : ''}<div class="pf-bts"><button class="pf-bt" data-a="sair">Sair</button><button class="pf-bt forte" data-a="denovo">${r.rotulo || 'Jogar de novo'}</button></div></div></div></div>`);

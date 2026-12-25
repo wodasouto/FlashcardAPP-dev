@@ -7,10 +7,26 @@ const nova = () => ({ itens: {}, licao: 1, parte: 0, sons: {}, textos: {}, dialo
 const base = () => ({ v: 1, lang: 'ja', cfg: { meta: 12, tom: 'firme', romaji: true, furi: true, trad: true }, dias: {}, melhor: 0, ja: nova(), en: nova(), t: 0 });
 let S = base();
 function junta(a, b) { for (const k in b) if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object') junta(a[k], b[k]); else if (b[k] !== undefined) a[k] = b[k]; return a; }
-function abrir() { try { const d = JSON.parse(localStorage.getItem(CHAVE)); if (d && d.v) S = junta(base(), d); } catch (e) {} return S; }
+let lido = 0;      // carimbo do que estava guardado ao abrir (a tela Hoje já salva sozinha logo depois)
+function abrir() { try { const d = JSON.parse(localStorage.getItem(CHAVE)); if (d && d.v) { S = junta(base(), d); lido = S.t || 0; } } catch (e) {} return S; }
 let espera = null; const ouvintes = [];
 function salvar() { S.t = Date.now(); try { localStorage.setItem(CHAVE, JSON.stringify(S)); } catch (e) {} clearTimeout(espera); espera = setTimeout(() => ouvintes.forEach(f => f(S)), 1500); }
 function trocar(d) { if (!d || !d.v) return false; S = junta(base(), d); salvar(); return true; }
+/* Dois aparelhos estudaram sem se falar: junta os dois sem perder nada. a é o mais recente (dele valem as preferências), b é o outro. */
+function mesclar(a, b) {
+  const r = JSON.parse(JSON.stringify(a)), soma = v => v.reduce((x, y) => x + y, 0), por = (x, y, melhor) => { for (const k in y || {}) if (!(k in x) || melhor(y[k], x[k])) x[k] = y[k]; }, mais = (m, n) => m > n, peso = d => (d.falas || 0) * 60 + (d.s || 0);
+  r.melhor = Math.max(r.melhor || 0, b.melhor || 0); r.dias = r.dias || {};
+  for (const k in b.dias || {}) { const x = r.dias[k] || (r.dias[k] = {}), y = b.dias[k]; for (const c in y) { const v = y[c]; if (Array.isArray(v)) { if (!x[c] || soma(v) > soma(x[c])) x[c] = v; } else if (v && typeof v === 'object') { const f = v.feito || (x[c] && x[c].feito); if (!x[c] || peso(v) > peso(x[c])) x[c] = { ...v }; if (f) x[c].feito = 1; } else if (v && !x[c]) x[c] = v; } }
+  for (const l of ['ja', 'en']) {
+    const x = r[l] || (r[l] = nova()), y = b[l]; if (!y) continue; const tarde = (m, n) => m[2] > n[2] || (m[2] === n[2] && m[4] + m[5] > n[4] + n[5]), nota = (m, n) => (m.nota || 0) > (n.nota || 0);
+    ['itens', 'voc', 'textos', 'dialogos', 'provas', 'sons'].forEach(c => { if (y[c]) por(x[c] || (x[c] = {}), y[c], { itens: tarde, voc: tarde, textos: nota, dialogos: nota, provas: mais, sons: () => false }[c]); });
+    if (y.licao > x.licao || (y.licao === x.licao && y.parte > x.parte)) { x.licao = y.licao; x.parte = y.parte; } ['total', 'treinos'].forEach(c => { if (y[c]) x[c] = Math.max(x[c] || 0, y[c]); });
+    if (y.hoje && (!x.hoje || y.hoje.d > x.hoje.d || (y.hoje.d === x.hoje.d && ((y.hoje.pronto || 0) > (x.hoje.pronto || 0) || ((y.hoje.pronto || 0) === (x.hoje.pronto || 0) && y.hoje.i > x.hoje.i))))) x.hoje = y.hoje;
+  }
+  if (b.rpg && (!r.rpg || b.rpg.xp > r.rpg.xp || (r.rpg.tipo < 0 && b.rpg.tipo >= 0))) r.rpg = b.rpg;
+  for (const g in b.jogos || {}) { r.jogos = r.jogos || {}; const x = r.jogos[g] || (r.jogos[g] = {}); for (const l in b.jogos[g]) { const y = b.jogos[g][l], z = x[l] || (x[l] = y); for (const c in y) if (typeof y[c] === 'number' && !(z[c] >= y[c])) z[c] = y[c]; } }
+  return r;
+}
 
 /* ── datas (sempre pelo dia local) ── */
 const chaveDia = (d = new Date()) => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-');
@@ -59,5 +75,5 @@ function sonsFracos(l) { const m = M(l).sons; return Object.keys(m).map(id => ({
 function errou(o, l) { const e = M(l).erros; const i = e.findIndex(x => x.id === o.id); if (i >= 0) e.splice(i, 1); e.unshift({ ...o, d: chaveDia() }); if (e.length > 60) e.length = 60; }
 function acertou(id, l) { const e = M(l).erros, i = e.findIndex(x => x.id === id); if (i >= 0) e.splice(i, 1); }
 
-G.Memoria = { abrir, salvar, trocar, get S() { return S; }, M, revisar, registrar, vencidos, dia, marcar, feito, sequencia, parado, maisDias, chaveDia, hojeN, diaN, som, sonsFracos, errou, acertou, aoSalvar: f => ouvintes.push(f), aoMarcar: f => ganchos.push(f) };
+G.Memoria = { abrir, salvar, trocar, mesclar, get S() { return S; }, get lido() { return lido; }, M, revisar, registrar, vencidos, dia, marcar, feito, sequencia, parado, maisDias, chaveDia, hojeN, diaN, som, sonsFracos, errou, acertou, aoSalvar: f => ouvintes.push(f), aoMarcar: f => ganchos.push(f) };
 })(typeof window === 'undefined' ? globalThis : window);

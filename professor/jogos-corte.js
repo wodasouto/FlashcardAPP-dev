@@ -43,7 +43,7 @@ function jogar(l) {
   }
   function mostraDica() { const d = DICA[l][l === 'en' ? atual.certo.toLowerCase() : atual.certo]; if (d) { dica.textContent = d; dica.hidden = false; } }
   function caiu() { ativo = false; if (espera || !atual) return; if (lances >= 2) { espera = true; feitas[atual.id + atual.i] = -1; X.errou(); mostraDica(); $('.jc-j', M).innerHTML = fraseHTML(atual, l, true); M.classList.add('ruim'); sfx('escapou'); if (X.perdeVida() <= 0) return acabou(false); X.depois(2100, proxima); } else X.depois(420, lancar); }
-  function acabou(v) { if (X.estado.fim) return; X.estado.fim = true; espera = true; atual = null; const q = X.estado.certas || 0; X.depois(v ? 300 : 900, () => X.fim({ venceu: v, titulo: v ? (X.vidas >= 3 ? 'Lâmina perfeita!' : 'Boa lâmina!') : 'A lâmina quebrou', sub: `${q} de ${fila.length} frases completas.`, estrelas: v ? (X.vidas >= 3 ? 3 : 2) : 1, xp: 6 + q * 2, denovo: () => jogar(l) })); }
+  function acabou(v) { if (X.estado.fim) return; X.estado.fim = true; espera = true; atual = null; const q = X.estado.certas || 0; X.depois(v ? 300 : 900, () => X.fim({ venceu: v, titulo: v ? (X.vidas >= 3 ? 'Lâmina perfeita!' : 'Boa lâmina!') : 'A lâmina quebrou', sub: `${q} de ${fila.length} frases completas.`, meio: [q, q === 1 ? 'frase certa' : 'frases certas'], estrelas: v ? (X.vidas >= 3 ? 3 : 2) : 1, xp: 6 + q * 2, denovo: () => jogar(l) })); }
 
   /* ── lâmina: arrastar corta, tocar em cima também ── */
   const pos = e => { const b = Q.cv.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top, t }; }; let desce = null;
